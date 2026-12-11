@@ -1,0 +1,16 @@
+{
+  "name": "100만편 도전표",
+  "short_name": "100만편 도전표",
+  "start_url": "./?v=6",
+  "display": "standalone",
+  "background_color": "#f6f3fa",
+  "theme_color": "#ece2fa",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
