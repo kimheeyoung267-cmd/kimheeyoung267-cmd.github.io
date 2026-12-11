@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f1f2">
+<title>100만편 도전표</title>
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-barun-pen.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="100만편 도전표">
+<style>
+:root{--bg:#f8f3f4;--panel:#fffdfd;--ink:#594d54;--muted:#a4979e;--pink:#d58da6;--pink-dark:#b96f8b;--pink-soft:#f8e2ea;--line:#f0dfe6;--shadow:0 10px 26px rgba(155,112,130,.11)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 12% 5%,#fff 0 8%,transparent 27%),linear-gradient(160deg,#fbf4f6,#f0ecef 70%,#f8f1f3);color:var(--ink);font-family:"NanumBarunPen","NanumBarunPenBold",cursive,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:16px 13px 44px}
+.hero{position:relative;overflow:hidden;text-align:center;border:1px solid #f0d8e1;border-radius:30px;padding:25px 18px;background:linear-gradient(145deg,#fff5f7 0%,#f8e3eb 54%,#e8e4e9 100%);box-shadow:0 14px 34px rgba(155,112,130,.14)}
+.kicker{font-size:11.334px;letter-spacing:.13em;color:var(--pink-dark);font-weight:900}.hero h1{font-size:clamp(38.334px,10vw,55.334px);line-height:1.05;margin:15px 0 8px;letter-spacing:.02em;color:#65535d;font-weight:950}.hero h1 span{color:var(--pink-dark)}
+.sub{font-size:15.334px;color:#897781;font-weight:800}.badge{display:inline-flex;margin-top:17px;border:1px solid #edcbd8;background:#ffffffb8;color:#a15f79;border-radius:999px;padding:9px 13px;font-size:12.334px;font-weight:850}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:rgba(255,253,253,.95);border:1px solid var(--line);border-radius:20px;padding:13px 6px;text-align:center;box-shadow:var(--shadow)}.stat strong{display:block;font-size:clamp(18.334px,4.5vw,24.334px);color:var(--pink-dark);letter-spacing:-.03em}.stat span{display:block;margin-top:4px;font-size:11.334px;color:var(--muted);font-weight:800}
+.panel{background:rgba(255,253,253,.97);border:1px solid var(--line);border-radius:24px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}.panel h2{font-size:16.334px;margin:0 0 12px;letter-spacing:-.02em;color:#705b66}
+.progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.progress-top>div{min-width:0;flex:1}.progress-top strong{font-size:clamp(19px,5vw,25px);color:var(--pink-dark);white-space:nowrap;flex:0 0 auto;letter-spacing:-.04em}.progress-top small{color:var(--muted);font-size:12.334px}.track{height:12px;background:#f1e9ed;border-radius:99px;overflow:hidden;padding:2px}.bar{height:100%;width:0;background:linear-gradient(90deg,#efb6ca,#c77d99);border-radius:99px;transition:width .25s}
+.letters{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:13px}.letter{border:1px solid #f0e1e7;border-radius:17px;text-align:center;padding:9px 3px;background:linear-gradient(180deg,#fff9fb,#f8f1f4)}.letter b{display:block;font-size:27.334px;color:#cbbbc3;transition:.2s}.letter.done{border-color:#dfa9bd;background:#fff0f5}.letter.done b{color:var(--pink-dark)}.letter span{font-size:10.334px;color:var(--muted);font-weight:700}.letter em{display:block;font-style:normal;font-size:11.334px;font-weight:900;margin-top:5px;color:#806d77;line-height:1.45}.letter em span,.letter em small{display:block}.letter em small{font-size:11.334px;font-weight:850;color:#a18d98;margin-top:2px}
+.legend,.note{font-size:12.334px;color:var(--muted);line-height:1.7;margin:10px 0 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #eedde4;border-radius:14px;padding:10px 13px;font-weight:850;font-size:13.334px;cursor:pointer;background:#fbf0f4;color:#92677a}button:active{transform:scale(.98)}.primary{background:linear-gradient(135deg,#e3a7bb,#c77d99);border:0;color:white}.secondary{background:#f8f1f4;color:#896a79}
+.days{display:grid;gap:8px}.day{border:1px solid #f0e5e9;border-radius:18px;background:#fffefe;padding:10px 11px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px}.day.today{border:1.5px solid #d58da6;background:#fff4f7;box-shadow:0 0 0 3px #f8e2ea88}.daydate{font-weight:900;font-size:15.334px;color:#66535e}.daydate small{display:block;color:var(--muted);font-weight:650;font-size:11.334px;margin-top:4px}
+.checks{display:flex;flex-wrap:wrap;gap:4px;max-width:100%;width:100%;justify-content:flex-end}.hour{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.334px;color:var(--muted);font-weight:800}.hour input{appearance:none;width:28px;height:28px;border:1.5px solid #e6d5dd;border-radius:12px;background:#fbf6f8;display:grid;place-items:center;margin:0;cursor:pointer;transition:.15s}.hour input:checked{background:linear-gradient(145deg,#e6a9bf,#c77b98);border-color:#cc829e;box-shadow:0 3px 9px #c9829b44}.hour input:checked:after{content:'♥';color:#fff;font-size:17.334px;font-weight:950;line-height:1}
+.day:has(input:checked){border-color:#e4c1cf}.memo-wrap{grid-column:1/-1;border-top:1px solid #f3e7ec;padding-top:8px}.memo-label{font-size:11.334px;font-weight:850;color:#9b7a89;display:block;margin-bottom:5px}.memo{width:100%;min-height:42px;resize:vertical;border:1px solid #f0dfe6;border-radius:11px;background:#fffafb;padding:9px;font-family:inherit;font-size:13.334px;line-height:1.5;color:var(--ink);outline:none}.memo:focus{border-color:#d58da6}
+
+.memo-comment{grid-column:1/-1;padding:7px 0 0;margin:3px 0 0;border-top:1px solid #f3e7ec}
+.memo-comment .memo-label{display:none}
+/* 지난 날짜의 코멘트는 박스 없이 본문처럼 간결하게 표시 */
+.memo-row{display:flex;align-items:flex-start;gap:7px}
+.memo-bubble{background:transparent;border:0;border-radius:0;padding:0;font-size:12.334px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:#9a8992;flex:1;min-width:0}
+.memo-bubble:before{content:'“';color:#b8a7af;font-size:15px;font-weight:900;margin-right:3px}
+.memo-actions{display:flex;gap:2px;justify-content:flex-end;margin-top:0;flex:0 0 auto}
+.memo-actions button{width:21px;height:21px;min-width:21px;padding:0;font-size:14px;line-height:1;border:0;background:transparent;color:#a8798d;border-radius:5px}
+.memo-actions button:hover{background:#f8e8ee}
+.heart-actions{display:flex;gap:3px;align-items:center;margin-left:2px;flex:0 0 auto}
+.heart-actions button{width:22px;height:22px;min-width:22px;padding:0;font-size:13px;line-height:1;border-radius:7px}
+.heart-actions .minus{background:#fff8fa;color:#a06f83}
+.memo-edit{width:100%;min-height:72px;resize:vertical;border:1px solid #f0dfe6;border-radius:11px;background:#fffafb;padding:10px;font-family:inherit;font-size:13.667px;line-height:1.55;color:var(--ink)}
+
+.add-heart{padding:4px 7px;border-radius:8px;font-size:11px;white-space:nowrap}.daymeta{grid-column:1/-1;border-top:1px solid #f3e7ec;padding:10px 2px 2px;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.334px;color:#887680;line-height:1.65}.daymeta span{white-space:normal}.daymeta b{color:#a45f7a;font-size:15.334px;font-weight:900}.daymeta .carry{color:#71877b}.daymeta .used{color:#82718a}
+details summary{font-weight:800;cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}.footerline{height:1px;background:var(--line);margin:15px 0}.promise{font-size:15.334px;font-weight:900;line-height:1.8;color:#a36a82}.tiny{font-size:11.334px;color:var(--muted);line-height:1.7}
+@media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:13px}.day{padding:9px 8px;gap:5px}.hour input{width:25px;height:25px;border-radius:9px}.checks{gap:3px;max-width:100%}.hour{font-size:9.334px}.heart-actions{gap:2px}.heart-actions button{width:20px;height:20px;min-width:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">2027 · 창립 100주년을 향한 도전</div>
+  <h1><span>용약</span> · 전진</h1>
+  <div class="sub">원단 100만 편 챌린지</div>
+  <div class="badge">✦  2026.12.07 — 2027.03.16　|　100 DAYS</div>
+</header>
+<div class="stats">
+  <div class="stat"><strong id="actualTotal">0시간</strong><span>누적 실제 창제시간</span></div>
+  <div class="stat"><strong id="percent">0%</strong><span>일일 목표 인정률</span></div>
+  <div class="stat"><strong id="left">300시간</strong><span>남은 목표시간</span></div>
+</div>
+<section class="panel">
+  <div class="progress-top"><div><h2 style="margin:0 0 3px">♡ OUR CHALLENGE ♡</h2><small>실제 창제시간과 이월 시간을 함께 계산해요</small></div><strong id="fraction">0/300시간</strong></div>
+  <div class="track"><div class="bar" id="bar"></div></div>
+  <div class="letters" id="letters">
+    <div class="letter"><b>용</b><span>1번째 도전</span><em>0 / 75시간</em></div>
+    <div class="letter"><b>약</b><span>2번째 도전</span><em>0 / 75시간</em></div>
+    <div class="letter"><b>전</b><span>3번째 도전</span><em>0 / 75시간</em></div>
+    <div class="letter"><b>진</b><span>4번째 도전</span><em>0 / 75시간</em></div>
+  </div>
+  <div class="legend">30분 한 칸, 총 600칸(300시간)이에요. 글자별 진행도는 실제 창제시간 기준으로 표시합니다.</div>
+</section>
+<section class="panel">
+  <h2>✿ DAILY CHECK · 하루 목표 3시간</h2>
+  <p class="note" style="margin-top:-4px">실제로 창제한 시간만큼 하트를 체크해 주세요. 하루 3시간을 넘긴 시간은 다음 날 목표로 자동 이월돼요. 기본 하트는 6개(3시간)이고, +와 − 버튼으로 필요한 만큼 추가하거나 줄일 수 있어요. 최대 20시간까지 기록할 수 있어요.</p>
+  <div class="toolbar">
+    <button class="secondary" id="todayBtn">오늘로 이동</button>
+    <button class="secondary" id="allBtn">전체 일정 보기</button>
+  </div>
+  <div id="days" class="days" style="margin-top:12px"></div>
+</section>
+<section class="panel">
+  <h2>♡ THE PROMISE ♡</h2>
+  <p style="margin:0;font-weight:800;line-height:1.8">하루 기본 목표 3시간 × 100일 = 300시간<br>평일에 더 창제한 시간은 주말과 다음 날의 나에게 선물처럼 이월됩니다.</p>
+  <p class="note">실제 창제시간은 체크한 모든 30분 하트의 합계예요. 매일 목표 인정시간은 실제 창제시간과 이전 이월시간을 합쳐 최대 3시간으로 계산하며, 초과분은 다음 날로 넘어갑니다. 기록은 현재 브라우저에 자동 저장됩니다.</p>
+  <div class="toolbar"><button class="primary" id="reset">체크 기록 초기화</button></div>
+</section>
+</div>
+<script>
+const start = new Date(2026,11,7), end = new Date(2027,2,16);
+const key = 'yoyaku-zenshin-100man-2027-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e) { saved = {}; }
+// 기존 30분 단위 6칸 기록을 그대로 불러오고, 예전 1시간 단위 3칸 기록도 보존합니다.
+Object.keys(saved).forEach(k=>{const a=saved[k];if(Array.isArray(a)&&a.length===3)saved[k]=a.flatMap(v=>[!!v,!!v]);});
+const daysEl=document.getElementById('days');
+const fmt=d=>`${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+const weekday=['일','월','화','수','목','금','토'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let dateList=[];
+for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)) dateList.push(new Date(d));
+function hoursText(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
+function dailyStats(){
+  let bank=0, totalActual=0, totalCredited=0;
+  const result={};
+  dateList.forEach(d=>{
+    const id=iso(d), arr=saved[id]||[];
+    const actual=arr.filter(Boolean).length/2;
+    const carryIn=bank;
+    const available=carryIn+actual;
+    const credited=Math.min(3,available);
+    bank=Math.max(0,available-3);
+    totalActual+=actual; totalCredited+=credited;
+    result[id]={actual,carryIn,credited,carryOut:bank};
+  });
+  return {result,totalActual,totalCredited,bank};
+}
+function render(){
+  daysEl.innerHTML='';
+  const today=iso(new Date());
+  dateList.forEach((d,i)=>{
+    const id=iso(d), values=(saved[id]||Array(6).fill(false)).slice();
+    const past=id<today;
+    const card=document.createElement('div'); card.className='day'+(id===today?' today':''); card.id='day-'+id;
+    const left=document.createElement('div');
+    left.innerHTML=`<div class="daydate">${fmt(d)} <span style="color:${d.getDay()===0?'#c9829b':d.getDay()===6?'#8b9ca8':'inherit'}">(${weekday[d.getDay()]})</span></div><small style="color:#9b8d94">${i+1}일차</small>`;
+    const checks=document.createElement('div'); checks.className='checks';
+    const slotCount=Math.max(6,values.length);
+    for(let h=0;h<slotCount;h++){
+      const checked=!!values[h];
+      // 지난 날짜에는 체크되지 않은 빈 하트는 표시하지 않습니다.
+      if(past && !checked) continue;
+      const label=document.createElement('label'); label.className='hour';
+      const input=document.createElement('input'); input.type='checkbox'; input.checked=checked; input.setAttribute('aria-label',`${fmt(d)} ${h+1}번째 30분`);
+      input.addEventListener('change',()=>{
+        const a=(saved[id]||Array(6).fill(false)).slice();
+        while(a.length<slotCount)a.push(false);
+        a[h]=input.checked;saved[id]=a;persist();render();
+      });
+      const caption=document.createElement('span'); caption.textContent='30분';
+      label.append(input,caption); checks.append(label);
+    }
+    const heartActions=document.createElement('div'); heartActions.className='heart-actions';
+    {
+      const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','하트 추가');plus.title='하트 추가';
+      plus.addEventListener('click',()=>{const a=(saved[id]||Array(6).fill(false)).slice();if(a.length>=40){alert('하루 최대 20시간까지 기록할 수 있어요.');return;}a.push(past);saved[id]=a;persist();render();});
+      heartActions.append(plus);
+    }
+    const minus=document.createElement('button');minus.type='button';minus.className='minus';minus.textContent='−';minus.setAttribute('aria-label','하트 삭제');minus.title='추가한 하트 삭제';
+    minus.addEventListener('click',()=>{const a=(saved[id]||Array(6).fill(false)).slice();if(a.length<=6){alert('기본 하트 6개는 유지돼요.');return;}const removed=a.pop();if(removed && !confirm('마지막 하트에 기록된 30분도 함께 삭제할까요?')){a.push(removed);return;}saved[id]=a;persist();render();});
+    heartActions.append(minus);
+
+    const memoWrap=document.createElement('div');memoWrap.className=past?'memo-comment':'memo-wrap';
+    const memoLabel=document.createElement('div');memoLabel.className='memo-label';memoLabel.textContent='COMMENT';
+    const memoValue=saved['memo_'+id]||'';
+    if(past && memoValue.trim()){
+      const row=document.createElement('div');row.className='memo-row';
+      const bubble=document.createElement('div');bubble.className='memo-bubble';bubble.textContent=memoValue;
+      const actions=document.createElement('div');actions.className='memo-actions';
+      const edit=document.createElement('button');edit.type='button';edit.textContent='✎';edit.title='편집';edit.setAttribute('aria-label','편집');
+      const del=document.createElement('button');del.type='button';del.textContent='×';del.title='삭제';del.setAttribute('aria-label','삭제');
+      edit.addEventListener('click',()=>{
+        memoWrap.className='memo-wrap';memoWrap.innerHTML='';memoWrap.append(memoLabel);
+        const area=document.createElement('textarea');area.className='memo-edit';area.value=saved['memo_'+id]||'';area.placeholder='comment를 작성해 주세요.';
+        const row=document.createElement('div');row.className='memo-actions';
+        const cancel=document.createElement('button');cancel.type='button';cancel.textContent='취소';cancel.onclick=render;
+        const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='저장';save.onclick=()=>{saved['memo_'+id]=area.value.trim();persist();render();};
+        row.append(cancel,save);memoWrap.append(area,row);area.focus();
+      });
+      del.addEventListener('click',()=>{if(confirm('이 날짜의 comment를 삭제할까요?')){delete saved['memo_'+id];persist();render();}});
+      actions.append(edit,del);row.append(bubble,actions);memoWrap.append(memoLabel,row);
+    }else if(!past){
+      const memo=document.createElement('textarea');memo.className='memo';memo.placeholder='오늘의 comment를 남겨보세요.';memo.value=memoValue;
+      memo.addEventListener('input',()=>{saved['memo_'+id]=memo.value;persist();});
+      memoLabel.append(memo);memoWrap.append(memoLabel);
+    }
+    const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
+    checks.append(heartActions);card.append(left,checks,meta);
+    if(!past) card.append(memoWrap); else if(memoValue.trim()) card.append(memoWrap);
+    daysEl.append(card);
+  });
+  update();
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}}
+function update(){
+  const s=dailyStats(), countActual=s.totalActual, credited=s.totalCredited;
+  document.getElementById('actualTotal').textContent=hoursText(countActual)+'시간';
+  document.getElementById('percent').textContent=Math.round(credited/300*100)+'%';
+  document.getElementById('left').textContent=hoursText(Math.max(0,300-credited))+'시간';
+  document.getElementById('fraction').textContent=hoursText(credited)+'/300시간';
+  document.getElementById('bar').style.width=Math.min(100,credited/300*100)+'%';
+  const groups=[0,0,0,0];
+  dateList.forEach((d,i)=>{const n=(saved[iso(d)]||[]).filter(Boolean).length/2;groups[Math.min(3,Math.floor(i/25))]+=n;});
+  document.querySelectorAll('.letter').forEach((el,i)=>{el.classList.toggle('done',groups[i]>=75);el.querySelector('em').innerHTML=`<span>${hoursText(groups[i])} / 75시간</span><small>실제 창제시간</small>`;});
+  dateList.forEach(d=>{
+    const id=iso(d),v=s.result[id],meta=document.getElementById('meta-'+id);
+    if(!meta)return;
+    const carryUsed=Math.min(v.actual===0?v.carryIn:Math.max(0,3-v.actual),v.carryIn);
+    meta.innerHTML=`<span>실제 창제 <b>${hoursText(v.actual)}시간</b></span><span>목표 인정 <b>${hoursText(v.credited)} / 3시간</b></span><span class="used">이월 사용 ${hoursText(carryUsed)}시간</span><span class="carry">다음 날 이월 +${hoursText(v.carryOut)}시간</span>`;
+  });
+}
+render();
+document.getElementById('todayBtn').onclick=()=>{const el=document.getElementById('day-'+iso(new Date()));if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}else{alert('오늘은 도전 기간이 아닙니다.');}};
+let expanded=false;
+document.getElementById('allBtn').onclick=()=>{expanded=!expanded;document.querySelectorAll('.day').forEach((el,i)=>{el.style.display=expanded?'grid':(i<7?'grid':'none');});document.getElementById('allBtn').textContent=expanded?'최근 7일만 보기':'전체 일정 보기';};
+document.querySelectorAll('.day').forEach((el,i)=>{if(i>=7)el.style.display='none';});
+document.getElementById('reset').onclick=()=>{if(confirm('저장된 체크 기록과 오늘의 결의 메모를 모두 지울까요? 이 작업은 되돌릴 수 없습니다.')){saved={};persist();render();}};
+</script>
+</body></html>
