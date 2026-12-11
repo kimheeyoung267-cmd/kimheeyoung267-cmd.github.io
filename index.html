@@ -55,8 +55,8 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 </header>
 <div class="stats">
   <div class="stat"><strong id="actualTotal">70시간</strong><span>누적 실제 창제시간</span></div>
-  <div class="stat"><strong id="percent">18%</strong><span>일일 목표 인정률</span></div>
-  <div class="stat"><strong id="left">330시간</strong><span>남은 목표시간</span></div>
+  <div class="stat"><strong id="percent">23%</strong><span>일일 목표 인정률</span></div>
+  <div class="stat"><strong id="left">230시간</strong><span>남은 목표시간</span></div>
 </div>
 <section class="panel">
   <h2 style="margin:0 0 8px">♡ MY PRAYER · 기원문 ♡</h2>
@@ -64,15 +64,15 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
   <div class="prayer-hint"><span>마음의 다짐과 기원문을 적어 두고 매일 함께 바라보세요.</span><span id="prayerStatus"></span></div>
 </section>
 <section class="panel">
-  <div class="progress-top"><div><h2 style="margin:0 0 3px">♡ OUR CHALLENGE ♡</h2><small>기존 달성 70시간 + 실제 창제·이월 시간을 함께 계산해요</small></div><strong id="fraction">70/400시간</strong></div>
+  <div class="progress-top"><div><h2 style="margin:0 0 3px">♡ OUR CHALLENGE ♡</h2><small>기존 달성 70시간 + 실제 창제·이월 시간을 함께 계산해요</small></div><strong id="fraction">70/300시간</strong></div>
   <div class="track"><div class="bar" id="bar"></div></div>
   <div class="letters" id="letters">
-    <div class="letter"><b>용</b><span>1번째 도전</span><em>70 / 100시간</em></div>
-    <div class="letter"><b>약</b><span>2번째 도전</span><em>0 / 100시간</em></div>
-    <div class="letter"><b>전</b><span>3번째 도전</span><em>0 / 100시간</em></div>
-    <div class="letter"><b>진</b><span>4번째 도전</span><em>0 / 100시간</em></div>
+    <div class="letter"><b>용</b><span>1번째 도전</span><em>70 / 75시간</em></div>
+    <div class="letter"><b>약</b><span>2번째 도전</span><em>0 / 75시간</em></div>
+    <div class="letter"><b>전</b><span>3번째 도전</span><em>0 / 75시간</em></div>
+    <div class="letter"><b>진</b><span>4번째 도전</span><em>0 / 75시간</em></div>
   </div>
-  <div class="legend">30분 한 칸, 총 800칸(400시간)이에요. 이미 달성한 70시간이 포함되어 표시됩니다.</div>
+  <div class="legend">30분 한 칸, 총 600칸(300시간)이에요. 이미 달성한 70시간이 포함되어 표시됩니다.</div>
 </section>
 <section class="panel">
   <h2>✿ DAILY CHECK · 하루 목표 4시간</h2>
@@ -85,7 +85,7 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 </section>
 <section class="panel">
   <h2>♡ THE PROMISE ♡</h2>
-  <p style="margin:0;font-weight:800;line-height:1.8">하루 기본 목표 4시간 × 100일 = 400시간 (기존 70시간 달성 포함)<br>평일에 더 창제한 시간은 주말과 다음 날의 나에게 선물처럼 이월됩니다.</p>
+  <p style="margin:0;font-weight:800;line-height:1.8">하루 기본 목표 4시간 · 전체 목표 300시간 (기존 70시간 달성 포함)<br>평일에 더 창제한 시간은 주말과 다음 날의 나에게 선물처럼 이월됩니다.</p>
   <p class="note">실제 창제시간은 기존 70시간에 체크한 모든 30분 하트의 합계를 더한 값이에요. 매일 목표 인정시간은 실제 창제시간과 이전 이월시간을 합쳐 최대 4시간으로 계산하며, 초과분은 다음 날로 넘어갑니다. 기록은 현재 브라우저에 자동 저장됩니다.</p>
   <div class="toolbar"><button class="primary" id="reset">체크 기록 초기화</button></div>
 </section>
@@ -93,8 +93,8 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 <script>
 const DAILY_GOAL = 4;
 const DEFAULT_SLOTS = 8;
-const TOTAL_GOAL = 400;
-const LETTER_GOAL = 100;
+const TOTAL_GOAL = 300;
+const LETTER_GOAL = 75;
 const BASE_HOURS = 70;
 const start = new Date(2026,11,7), end = new Date(2027,2,16);
 const key = 'yoyaku-zenshin-100man-2027-4h-v1';
