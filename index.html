@@ -28,7 +28,7 @@ body{margin:0;background:radial-gradient(circle at 12% 5%,#fff 0 8%,transparent 
 .days{display:grid;gap:9px}.day{border:1px solid #e5dcf2;border-radius:18px;background:#ffffff;padding:12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.day.today{border:2px solid #9c79cc;background:#f9f5ff;box-shadow:0 0 0 3px #ece2fa99}.daydate{font-weight:900;font-size:17px;color:#4a3c5c}.daydate small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin-top:4px}
 .checks{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;width:100%;justify-content:flex-end}.hour{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-weight:800}.hour input{appearance:none;width:30px;height:30px;border:1.5px solid #d7c9eb;border-radius:12px;background:#faf7fd;display:grid;place-items:center;margin:0;cursor:pointer;transition:.15s}.hour input:checked{background:linear-gradient(145deg,#bda1e6,#8a65be);border-color:#946ec9;box-shadow:0 3px 9px #8a65be44}.hour input:checked:after{content:'♥';color:#fff;font-size:18px;font-weight:950;line-height:1}
 .hour.gongyo span{font-size:12px;white-space:nowrap;color:#6f4f96}
-.day:has(input:checked){border-color:#cbb5eb}.memo-wrap{grid-column:1/-1;border-top:1px solid #ebe2f6;padding-top:9px}.memo-label{font-size:13px;font-weight:850;color:#785c9c;display:block;margin-bottom:5px}.memo{width:100%;min-height:48px;resize:vertical;border:1px solid #dfd3f2;border-radius:11px;background:#fcfaff;padding:10px;font-family:inherit;font-size:15px;line-height:1.55;color:var(--ink);outline:none}.memo:focus{border-color:#9c79cc}
+.day:has(input:checked){border-color:#cbb5eb}.memo-wrap{grid-column:1/-1;border-top:1px solid #ebe2f6;padding-top:9px}.memo-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}.memo-label{font-size:13px;font-weight:850;color:#785c9c;display:block}.mic-btn{border:1px solid #d5c5eb;background:#f5effd;color:#6c4c93;border-radius:999px;padding:3px 10px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}.mic-btn.listening{background:#f28ab2;color:#fff;border-color:#e06d99}.memo{width:100%;min-height:48px;resize:vertical;border:1px solid #dfd3f2;border-radius:11px;background:#fcfaff;padding:10px;font-family:inherit;font-size:15px;line-height:1.55;color:var(--ink);outline:none}.memo:focus{border-color:#9c79cc}
 
 .memo-comment{grid-column:1/-1;padding:7px 0 0;margin:3px 0 0;border-top:1px solid #ebe2f6}
 .memo-comment .memo-label{display:none}
@@ -157,7 +157,7 @@ function render(){
     const left=document.createElement('div');
     left.innerHTML=`<div class="daydate">${fmt(d)} <span style="color:${d.getDay()===0?'#8e68bd':d.getDay()===6?'#6b82a3':'inherit'}">(${weekday[d.getDay()]})</span></div><small style="color:#786b88">${i+1}일차${weekend?' · 주말':''}</small>`;
     const checks=document.createElement('div'); checks.className='checks';
-    if(weekend){
+    {
       const gongyo=(saved['gongyo_'+id]||[false,false]).slice();
       ['아침 근행','저녁 근행'].forEach((gLabel,idx)=>{
         const label=document.createElement('label'); label.className='hour gongyo';
@@ -196,8 +196,29 @@ function render(){
     heartActions.append(minus);
 
     const memoWrap=document.createElement('div');memoWrap.className=past?'memo-comment':'memo-wrap';
-    const memoLabel=document.createElement('div');memoLabel.className='memo-label';memoLabel.textContent='COMMENT';
+    const memoLabel=document.createElement('div');memoLabel.className='memo-label';memoLabel.textContent='인간혁명';
     const memoValue=saved['memo_'+id]||'';
+    const attachMic=(targetArea,onText)=>{
+      const btn=document.createElement('button');btn.type='button';btn.className='mic-btn';btn.textContent='🎤 음성 입력';
+      btn.addEventListener('click',()=>{
+        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!SR){alert('이 화면에서는 음성 입력이 지원되지 않아요. 키보드 위쪽 마이크(🎙️) 버튼을 눌러 말씀해 주세요!');return;}
+        if(btn.dataset.listening==='1') return;
+        const rec=new SR();rec.lang='ko-KR';rec.interimResults=false;rec.maxAlternatives=1;
+        btn.dataset.listening='1';btn.classList.add('listening');btn.textContent='🎤 듣는 중...';
+        rec.onresult=(ev)=>{
+          const txt=(ev.results&&ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();
+          if(txt){
+            targetArea.value=(targetArea.value?(targetArea.value.trimEnd()+' '):'')+txt;
+            if(onText) onText(targetArea.value);
+          }
+        };
+        rec.onerror=()=>{alert('음성 인식에 실패했어요. 키보드 위쪽 마이크(🎙️) 버튼을 이용해 주세요!');};
+        rec.onend=()=>{btn.dataset.listening='0';btn.classList.remove('listening');btn.textContent='🎤 음성 입력';};
+        try{rec.start();}catch(e){btn.dataset.listening='0';btn.classList.remove('listening');btn.textContent='🎤 음성 입력';}
+      });
+      return btn;
+    };
     if(past && memoValue.trim()){
       const row=document.createElement('div');row.className='memo-row';
       const bubble=document.createElement('div');bubble.className='memo-bubble';bubble.textContent=memoValue;
@@ -205,19 +226,22 @@ function render(){
       const edit=document.createElement('button');edit.type='button';edit.textContent='✎';edit.title='편집';edit.setAttribute('aria-label','편집');
       const del=document.createElement('button');del.type='button';del.textContent='×';del.title='삭제';del.setAttribute('aria-label','삭제');
       edit.addEventListener('click',()=>{
-        memoWrap.className='memo-wrap';memoWrap.innerHTML='';memoWrap.append(memoLabel);
-        const area=document.createElement('textarea');area.className='memo-edit';area.value=saved['memo_'+id]||'';area.placeholder='comment를 작성해 주세요.';
+        memoWrap.className='memo-wrap';memoWrap.innerHTML='';
+        const area=document.createElement('textarea');area.className='memo-edit';area.value=saved['memo_'+id]||'';area.placeholder='인간혁명 내용을 작성해 주세요.';
+        const head=document.createElement('div');head.className='memo-head';head.append(memoLabel,attachMic(area));
+        memoWrap.append(head);
         const row=document.createElement('div');row.className='memo-actions';
         const cancel=document.createElement('button');cancel.type='button';cancel.textContent='취소';cancel.onclick=render;
         const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='저장';save.onclick=()=>{saved['memo_'+id]=area.value.trim();persist();render();};
         row.append(cancel,save);memoWrap.append(area,row);area.focus();
       });
-      del.addEventListener('click',()=>{if(confirm('이 날짜의 comment를 삭제할까요?')){delete saved['memo_'+id];persist();render();}});
+      del.addEventListener('click',()=>{if(confirm('이 날짜의 인간혁명 메모를 삭제할까요?')){delete saved['memo_'+id];persist();render();}});
       actions.append(edit,del);row.append(bubble,actions);memoWrap.append(memoLabel,row);
     }else if(!past){
-      const memo=document.createElement('textarea');memo.className='memo';memo.placeholder='오늘의 comment를 남겨보세요.';memo.value=memoValue;
+      const memo=document.createElement('textarea');memo.className='memo';memo.placeholder='오늘의 인간혁명 구절이나 메모를 남겨보세요.';memo.value=memoValue;
       memo.addEventListener('input',()=>{saved['memo_'+id]=memo.value;persist();});
-      memoLabel.append(memo);memoWrap.append(memoLabel);
+      const head=document.createElement('div');head.className='memo-head';head.append(memoLabel,attachMic(memo,(v)=>{saved['memo_'+id]=v;persist();}));
+      memoWrap.append(head,memo);
     }
     const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
     checks.append(heartActions);card.append(left,checks,meta);
