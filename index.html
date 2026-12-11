@@ -24,6 +24,7 @@ body{margin:0;background:radial-gradient(circle at 12% 5%,#fff 0 8%,transparent 
 .legend,.note{font-size:14px;color:var(--muted);line-height:1.7;margin:10px 0 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #dfd3f0;border-radius:14px;padding:11px 14px;font-weight:850;font-size:15px;cursor:pointer;background:#f4eefb;color:#684d8c}button:active{transform:scale(.98)}.primary{background:linear-gradient(135deg,#b699e0,#8660b8);border:0;color:white}.secondary{background:#f3eff9;color:#654c85}
 .days{display:grid;gap:9px}.day{border:1px solid #e5dcf2;border-radius:18px;background:#ffffff;padding:12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.day.today{border:2px solid #9c79cc;background:#f9f5ff;box-shadow:0 0 0 3px #ece2fa99}.daydate{font-weight:900;font-size:17px;color:#4a3c5c}.daydate small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin-top:4px}
 .checks{display:flex;flex-wrap:wrap;gap:5px;max-width:100%;width:100%;justify-content:flex-end}.hour{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-weight:800}.hour input{appearance:none;width:30px;height:30px;border:1.5px solid #d7c9eb;border-radius:12px;background:#faf7fd;display:grid;place-items:center;margin:0;cursor:pointer;transition:.15s}.hour input:checked{background:linear-gradient(145deg,#bda1e6,#8a65be);border-color:#946ec9;box-shadow:0 3px 9px #8a65be44}.hour input:checked:after{content:'♥';color:#fff;font-size:18px;font-weight:950;line-height:1}
+.hour.gongyo span{font-size:12px;white-space:nowrap;color:#6f4f96}
 .day:has(input:checked){border-color:#cbb5eb}.memo-wrap{grid-column:1/-1;border-top:1px solid #ebe2f6;padding-top:9px}.memo-label{font-size:13px;font-weight:850;color:#785c9c;display:block;margin-bottom:5px}.memo{width:100%;min-height:48px;resize:vertical;border:1px solid #dfd3f2;border-radius:11px;background:#fcfaff;padding:10px;font-family:inherit;font-size:15px;line-height:1.55;color:var(--ink);outline:none}.memo:focus{border-color:#9c79cc}
 
 .memo-comment{grid-column:1/-1;padding:7px 0 0;margin:3px 0 0;border-top:1px solid #ebe2f6}
@@ -75,8 +76,8 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
   <div class="legend">30분 한 칸, 총 600칸(300시간)이에요. 이미 달성한 70시간이 포함되어 표시됩니다.</div>
 </section>
 <section class="panel">
-  <h2>✿ DAILY CHECK · 하루 목표 4시간</h2>
-  <p class="note" style="margin-top:-4px">실제로 창제한 시간만큼 하트를 체크해 주세요. 하루 4시간을 넘긴 시간은 다음 날 목표로 자동 이월돼요. 기본 하트는 8개(4시간)이고, +와 − 버튼으로 필요한 만큼 추가하거나 줄일 수 있어요. 최대 20시간까지 기록할 수 있어요.</p>
+  <h2>✿ DAILY CHECK · 평일 5시간 / 주말 아침·저녁 근행</h2>
+  <p class="note" style="margin-top:-4px">평일은 하루 5시간(기본 하트 10개)으로 창제한 시간만큼 체크하고, 주말(토·일)은 아침·저녁 근행을 체크해 주세요. 평일에 5시간을 넘긴 시간은 다음 평일 목표로 자동 이월돼요. +와 − 버튼으로 하트를 추가하거나 줄일 수 있어요.</p>
   <div class="toolbar">
     <button class="secondary" id="todayBtn">오늘로 이동</button>
     <button class="secondary" id="allBtn">전체 일정 보기</button>
@@ -85,14 +86,14 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 </section>
 <section class="panel">
   <h2>♡ THE PROMISE ♡</h2>
-  <p style="margin:0;font-weight:800;line-height:1.8">하루 기본 목표 4시간 · 전체 목표 300시간 (기존 70시간 달성 포함)<br>평일에 더 창제한 시간은 주말과 다음 날의 나에게 선물처럼 이월됩니다.</p>
-  <p class="note">실제 창제시간은 기존 70시간에 체크한 모든 30분 하트의 합계를 더한 값이에요. 매일 목표 인정시간은 실제 창제시간과 이전 이월시간을 합쳐 최대 4시간으로 계산하며, 초과분은 다음 날로 넘어갑니다. 기록은 현재 브라우저에 자동 저장됩니다.</p>
+  <p style="margin:0;font-weight:800;line-height:1.8">평일 기본 목표 5시간 · 주말 아침·저녁 근행 · 전체 목표 300시간 (기존 70시간 달성 포함)<br>평일에 더 창제한 시간은 다음 날의 나에게 선물처럼 이월됩니다.</p>
+  <p class="note">실제 창제시간은 기존 70시간에 체크한 모든 30분 하트의 합계를 더한 값이에요. 평일 목표 인정시간은 실제 창제시간과 이전 이월시간을 합쳐 최대 5시간으로 계산하며, 초과분은 다음 날로 넘어갑니다. 기록은 현재 브라우저에 자동 저장됩니다.</p>
   <div class="toolbar"><button class="primary" id="reset">체크 기록 초기화</button></div>
 </section>
 </div>
 <script>
-const DAILY_GOAL = 4;
-const DEFAULT_SLOTS = 8;
+const DAILY_GOAL = 5;
+const DEFAULT_SLOTS = 10;
 const TOTAL_GOAL = 300;
 const LETTER_GOAL = 75;
 const BASE_HOURS = 70;
@@ -112,6 +113,7 @@ prayerEl.addEventListener('input',()=>{
 const fmt=d=>`${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 const weekday=['일','월','화','수','목','금','토'];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const isWeekend=d=>d.getDay()===0||d.getDay()===6;
 let dateList=[];
 for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)) dateList.push(new Date(d));
 function hoursText(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
@@ -119,14 +121,24 @@ function dailyStats(){
   let bank=0, totalActual=0, totalCredited=0;
   const result={};
   dateList.forEach(d=>{
-    const id=iso(d), arr=saved[id]||[];
-    const actual=arr.filter(Boolean).length/2;
-    const carryIn=bank;
-    const available=carryIn+actual;
-    const credited=Math.min(DAILY_GOAL,available);
-    bank=Math.max(0,available-DAILY_GOAL);
-    totalActual+=actual; totalCredited+=credited;
-    result[id]={actual,carryIn,credited,carryOut:bank};
+    const id=iso(d), weekend=isWeekend(d), arr=saved[id]||[];
+    if(weekend){
+      const gongyoArr=saved['gongyo_'+id]||[false,false];
+      const gongyoDone=(gongyoArr[0]?1:0)+(gongyoArr[1]?1:0);
+      const extraActual=arr.filter(Boolean).length/2;
+      bank+=extraActual;
+      totalActual+=extraActual;
+      totalCredited+=extraActual;
+      result[id]={weekend:true,gongyoDone,actual:extraActual,carryIn:bank,credited:0,carryOut:bank};
+    }else{
+      const actual=arr.filter(Boolean).length/2;
+      const carryIn=bank;
+      const available=carryIn+actual;
+      const credited=Math.min(DAILY_GOAL,available);
+      bank=Math.max(0,available-DAILY_GOAL);
+      totalActual+=actual; totalCredited+=credited;
+      result[id]={weekend:false,actual,carryIn,credited,carryOut:bank};
+    }
   });
   return {result,totalActual,totalCredited,bank};
 }
@@ -134,13 +146,28 @@ function render(){
   daysEl.innerHTML='';
   const today=iso(new Date());
   dateList.forEach((d,i)=>{
-    const id=iso(d), values=(saved[id]||Array(DEFAULT_SLOTS).fill(false)).slice();
+    const id=iso(d), weekend=isWeekend(d);
+    const defaultSlots=weekend?0:DEFAULT_SLOTS;
+    const values=(saved[id]||Array(defaultSlots).fill(false)).slice();
     const past=id<today;
     const card=document.createElement('div'); card.className='day'+(id===today?' today':''); card.id='day-'+id;
     const left=document.createElement('div');
-    left.innerHTML=`<div class="daydate">${fmt(d)} <span style="color:${d.getDay()===0?'#8e68bd':d.getDay()===6?'#6b82a3':'inherit'}">(${weekday[d.getDay()]})</span></div><small style="color:#786b88">${i+1}일차</small>`;
+    left.innerHTML=`<div class="daydate">${fmt(d)} <span style="color:${d.getDay()===0?'#8e68bd':d.getDay()===6?'#6b82a3':'inherit'}">(${weekday[d.getDay()]})</span></div><small style="color:#786b88">${i+1}일차${weekend?' · 주말':''}</small>`;
     const checks=document.createElement('div'); checks.className='checks';
-    const slotCount=Math.max(DEFAULT_SLOTS,values.length);
+    if(weekend){
+      const gongyo=(saved['gongyo_'+id]||[false,false]).slice();
+      ['아침 근행','저녁 근행'].forEach((gLabel,idx)=>{
+        const label=document.createElement('label'); label.className='hour gongyo';
+        const input=document.createElement('input'); input.type='checkbox'; input.checked=!!gongyo[idx]; input.setAttribute('aria-label',`${fmt(d)} ${gLabel}`);
+        input.addEventListener('change',()=>{
+          const g=(saved['gongyo_'+id]||[false,false]).slice();
+          g[idx]=input.checked; saved['gongyo_'+id]=g; persist(); render();
+        });
+        const caption=document.createElement('span'); caption.textContent=gLabel;
+        label.append(input,caption); checks.append(label);
+      });
+    }
+    const slotCount=Math.max(defaultSlots,values.length);
     for(let h=0;h<slotCount;h++){
       const checked=!!values[h];
       // 지난 날짜에는 체크되지 않은 빈 하트는 표시하지 않습니다.
@@ -148,7 +175,7 @@ function render(){
       const label=document.createElement('label'); label.className='hour';
       const input=document.createElement('input'); input.type='checkbox'; input.checked=checked; input.setAttribute('aria-label',`${fmt(d)} ${h+1}번째 30분`);
       input.addEventListener('change',()=>{
-        const a=(saved[id]||Array(DEFAULT_SLOTS).fill(false)).slice();
+        const a=(saved[id]||Array(defaultSlots).fill(false)).slice();
         while(a.length<slotCount)a.push(false);
         a[h]=input.checked;saved[id]=a;persist();render();
       });
@@ -158,11 +185,11 @@ function render(){
     const heartActions=document.createElement('div'); heartActions.className='heart-actions';
     {
       const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','하트 추가');plus.title='하트 추가';
-      plus.addEventListener('click',()=>{const a=(saved[id]||Array(DEFAULT_SLOTS).fill(false)).slice();if(a.length>=40){alert('하루 최대 20시간까지 기록할 수 있어요.');return;}a.push(past);saved[id]=a;persist();render();});
+      plus.addEventListener('click',()=>{const a=(saved[id]||Array(defaultSlots).fill(false)).slice();if(a.length>=40){alert('하루 최대 20시간까지 기록할 수 있어요.');return;}a.push(past);saved[id]=a;persist();render();});
       heartActions.append(plus);
     }
     const minus=document.createElement('button');minus.type='button';minus.className='minus';minus.textContent='−';minus.setAttribute('aria-label','하트 삭제');minus.title='추가한 하트 삭제';
-    minus.addEventListener('click',()=>{const a=(saved[id]||Array(DEFAULT_SLOTS).fill(false)).slice();if(a.length<=DEFAULT_SLOTS){alert('기본 하트 8개는 유지돼요.');return;}const removed=a.pop();if(removed && !confirm('마지막 하트에 기록된 30분도 함께 삭제할까요?')){a.push(removed);return;}saved[id]=a;persist();render();});
+    minus.addEventListener('click',()=>{const a=(saved[id]||Array(defaultSlots).fill(false)).slice();if(a.length<=defaultSlots){alert(weekend?'기본 근행 칸은 유지돼요.':'기본 하트 10개는 유지돼요.');return;}const removed=a.pop();if(removed && !confirm('마지막 하트에 기록된 30분도 함께 삭제할까요?')){a.push(removed);return;}saved[id]=a;persist();render();});
     heartActions.append(minus);
 
     const memoWrap=document.createElement('div');memoWrap.className=past?'memo-comment':'memo-wrap';
@@ -216,8 +243,13 @@ function update(){
   dateList.forEach(d=>{
     const id=iso(d),v=s.result[id],meta=document.getElementById('meta-'+id);
     if(!meta)return;
-    const carryUsed=Math.min(v.actual===0?v.carryIn:Math.max(0,DAILY_GOAL-v.actual),v.carryIn);
-    meta.innerHTML=`<span>실제 창제 <b>${hoursText(v.actual)}시간</b></span><span>목표 인정 <b>${hoursText(v.credited)} / ${DAILY_GOAL}시간</b></span><span class="used">이월 사용 ${hoursText(carryUsed)}시간</span><span class="carry">다음 날 이월 +${hoursText(v.carryOut)}시간</span>`;
+    if(v.weekend){
+      const extraText=v.actual>0?`<span>추가 창제 <b>${hoursText(v.actual)}시간</b></span>`:'';
+      meta.innerHTML=`<span>주말 목표 <b>아침·저녁 근행 (${v.gongyoDone}/2)</b></span>${extraText}<span class="carry">다음 평일 이월 +${hoursText(v.carryOut)}시간</span>`;
+    }else{
+      const carryUsed=Math.min(v.actual===0?v.carryIn:Math.max(0,DAILY_GOAL-v.actual),v.carryIn);
+      meta.innerHTML=`<span>실제 창제 <b>${hoursText(v.actual)}시간</b></span><span>목표 인정 <b>${hoursText(v.credited)} / ${DAILY_GOAL}시간</b></span><span class="used">이월 사용 ${hoursText(carryUsed)}시간</span><span class="carry">다음 날 이월 +${hoursText(v.carryOut)}시간</span>`;
+    }
   });
 }
 render();
