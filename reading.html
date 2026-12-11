@@ -327,7 +327,7 @@
   <div class="header">
     <div class="sub-top">함께 읽고, 함께 성장하는 시간 ♡</div>
     <h1>📖 신인간혁명 30권 (하) 연찬표</h1>
-    <div class="period">2026년 12월 11일(금) ~ 12월 31일(목) · 21일간 완독</div>
+    <div class="period">2026년 12월 11일(금) ~ 12월 31일(목) · 평일 15일간 완독</div>
   </div>
 
   <div class="summary-card">
@@ -339,7 +339,7 @@
     <div class="stats-grid">
       <div class="stat-box">
         <div class="stat-label">연찬 완료</div>
-        <div class="stat-val" id="readDaysVal">0 / 21일</div>
+        <div class="stat-val" id="readDaysVal">0 / 15일</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">남은 쪽수</div>
@@ -347,7 +347,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-label">하루 분량</div>
-        <div class="stat-val" id="dailyAvgVal">약 22쪽</div>
+        <div class="stat-val" id="dailyAvgVal">약 31쪽</div>
       </div>
     </div>
     <div class="start-row">
@@ -390,13 +390,14 @@ const DAYS = [];
   const names = ['일','월','화','수','목','금','토'];
   for (let d = 11; d <= 31; d++) {
     const dt = new Date(2026, 11, d); // Dec 2026
-    const mm = '12';
+    const dow = dt.getDay();
+    if (dow === 0 || dow === 6) continue; // 주말 제외
     const dd = String(d).padStart(2, '0');
     DAYS.push({
       key: `2026-12-${dd}`,
       label: `12/${d}`,
-      dow: dt.getDay(),
-      dowName: names[dt.getDay()]
+      dow,
+      dowName: names[dow]
     });
   }
 })();
