@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#dff3e7">
+<title>신인간혁명 30권(하) 연찬표</title>
+<link rel="icon" type="image/png" href="book-icon.png">
+<link rel="apple-touch-icon" href="book-icon.png">
+<link rel="manifest" href="book-manifest.json">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-barun-pen.css">
+<style>
+  :root {
+    --bg: #f4faf6;
+    --card: #ffffff;
+    --mint-soft: #e6f5ec;
+    --mint-mid: #bfe4ce;
+    --mint-deep: #3d8b66;
+    --mint-text: #245c42;
+    --accent: #52a67d;
+    --pink-soft: #fdf0f4;
+    --pink-border: #f2c8d5;
+    --text: #223029;
+    --muted: #64786e;
+    --border: #d8ebe0;
+    --shadow: 0 6px 20px rgba(45, 102, 74, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 16px 14px 48px;
+    background: linear-gradient(180deg, #eef9f2 0%, #f8fcfa 100%);
+    color: var(--text);
+    font-family: 'NanumBarunPen', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  .header {
+    background: var(--card);
+    border: 2px solid var(--mint-mid);
+    border-radius: 22px;
+    padding: 20px 18px 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .sub-top {
+    display: inline-block;
+    background: var(--pink-soft);
+    border: 1px solid var(--pink-border);
+    color: #9e4b66;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 2px 0 6px;
+    font-size: 27px;
+    color: var(--mint-text);
+    letter-spacing: -0.5px;
+  }
+  .period {
+    font-size: 16px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .summary-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .progress-num { color: var(--mint-deep); font-size: 21px; }
+  .bar-bg {
+    width: 100%;
+    height: 16px;
+    background: var(--mint-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #74c69d, #40916c);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--mint-soft);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .stat-val { font-size: 20px; font-weight: 800; color: var(--mint-text); margin-top: 2px; }
+
+  .start-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f9fcfa;
+    border: 1.5px dashed var(--mint-mid);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+  .start-row label { font-weight: 700; color: var(--mint-text); }
+  .start-ctrl { display: flex; align-items: center; gap: 6px; }
+  .start-ctrl input {
+    width: 72px;
+    padding: 6px 8px;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    border: 1.5px solid var(--mint-mid);
+    border-radius: 10px;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .btn-sm {
+    background: var(--mint-deep);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .chapters {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .sec-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--mint-text);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chap-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 480px) { .chap-list { grid-template-columns: 1fr; } }
+  .chap-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: #f7fbf8;
+    border: 1.5px solid var(--border);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .chap-item.done {
+    background: var(--mint-soft);
+    border-color: var(--accent);
+    color: var(--mint-text);
+  }
+  .chap-pages { font-size: 14px; color: var(--muted); }
+  .chap-item.done .chap-pages { color: var(--mint-deep); }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .btn-nav {
+    flex: 1;
+    background: var(--card);
+    border: 2px solid var(--mint-mid);
+    color: var(--mint-text);
+    border-radius: 14px;
+    padding: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .day-list { display: flex; flex-direction: column; gap: 10px; }
+  .day-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 3px 12px rgba(45, 102, 74, 0.05);
+  }
+  .day-card.today {
+    border-color: var(--mint-deep);
+    box-shadow: 0 6px 18px rgba(61, 139, 102, 0.16);
+    background: linear-gradient(180deg, #ffffff 0%, #f5fcf8 100%);
+  }
+  .day-card.all-done {
+    background: #f3faf5;
+    border-color: #95d5b2;
+  }
+  .day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .day-date {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .day-date .sat { color: #3b7dd8; }
+  .day-date .sun { color: #d6506c; }
+  .today-badge {
+    display: inline-block;
+    background: var(--mint-deep);
+    color: #fff;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .day-pages {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--mint-deep);
+    background: var(--mint-soft);
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .chk-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #fafdfb;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chk-btn .box {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid #b8d8c5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    background: #fff;
+  }
+  .chk-btn.checked {
+    background: var(--mint-soft);
+    border-color: var(--accent);
+    color: var(--mint-text);
+  }
+  .chk-btn.checked .box {
+    background: var(--mint-deep);
+    border-color: var(--mint-deep);
+    color: #fff;
+  }
+
+  .memo-input {
+    width: 100%;
+    border: 1.5px solid #e2efe7;
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fcfefd;
+  }
+  .memo-input:focus { outline: none; border-color: var(--accent); background: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="sub-top">함께 읽고, 함께 성장하는 시간 ♡</div>
+    <h1>📖 신인간혁명 30권 (하) 연찬표</h1>
+    <div class="period">2026년 12월 11일(금) ~ 12월 31일(목) · 21일간 완독</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="progress-row">
+      <span>연찬 진행률</span>
+      <span class="progress-num" id="progressText">0 / 460쪽 (0%)</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">연찬 완료</div>
+        <div class="stat-val" id="readDaysVal">0 / 21일</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">남은 쪽수</div>
+        <div class="stat-val" id="remainPagesVal">460쪽</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">하루 분량</div>
+        <div class="stat-val" id="dailyAvgVal">약 22쪽</div>
+      </div>
+    </div>
+    <div class="start-row">
+      <label for="alreadyReadInput">이미 읽은 마지막 쪽수 (기본 6)</label>
+      <div class="start-ctrl">
+        <input type="number" id="alreadyReadInput" min="6" max="465" value="6">
+        <button class="btn-sm" id="applyStartBtn">적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chapters">
+    <div class="sec-title">🌱 목차별 완독 체크포인트</div>
+    <div class="chap-list" id="chapList"></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-nav" id="goTodayBtn">오늘 날짜로 이동</button>
+    <button class="btn-nav" id="filterBtn">미완료만 보기</button>
+  </div>
+
+  <div class="day-list" id="dayList"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'shinnin_30_2_reading_v1';
+const BOOK_START = 7;
+const BOOK_END = 466;
+const TOTAL_BOOK_PAGES = BOOK_END - BOOK_START + 1; // 460
+
+const CHAPTERS = [
+  { name: '효종 〈후반〉', start: 7, end: 56 },
+  { name: '승리의 함성', start: 57, end: 216 },
+  { name: '서원', start: 217, end: 455 },
+  { name: '후기', start: 456, end: 466 }
+];
+
+const DAYS = [];
+(function buildDays() {
+  const names = ['일','월','화','수','목','금','토'];
+  for (let d = 11; d <= 31; d++) {
+    const dt = new Date(2026, 11, d); // Dec 2026
+    const mm = '12';
+    const dd = String(d).padStart(2, '0');
+    DAYS.push({
+      key: `2026-12-${dd}`,
+      label: `12/${d}`,
+      dow: dt.getDay(),
+      dowName: names[dt.getDay()]
+    });
+  }
+})();
+
+let state = {
+  lastReadBeforeStart: 6,
+  checks: {}, // key: { read: bool, morning: bool, evening: bool, memo: '' }
+  onlyIncomplete: false
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state = {
+          lastReadBeforeStart: Number(parsed.lastReadBeforeStart) >= 6 ? Number(parsed.lastReadBeforeStart) : 6,
+          checks: parsed.checks || {},
+          onlyIncomplete: false
+        };
+      }
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      lastReadBeforeStart: state.lastReadBeforeStart,
+      checks: state.checks
+    }));
+  } catch (e) {}
+}
+
+function getSchedule() {
+  const startPage = Math.max(BOOK_START, Math.min(BOOK_END, state.lastReadBeforeStart + 1));
+  const totalRemain = BOOK_END - startPage + 1;
+  const n = DAYS.length;
+  const base = Math.floor(totalRemain / n);
+  const extra = totalRemain % n;
+  let cur = startPage;
+  return DAYS.map((day, idx) => {
+    const count = base + (idx < extra ? 1 : 0);
+    const from = count > 0 ? cur : BOOK_END;
+    const to = count > 0 ? cur + count - 1 : BOOK_END;
+    cur += count;
+    return { ...day, from, to, count };
+  });
+}
+
+function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function render() {
+  const sched = getSchedule();
+  const todayKey = getTodayKey();
+  document.getElementById('alreadyReadInput').value = state.lastReadBeforeStart;
+
+  // Compute progress
+  let readPages = Math.max(0, state.lastReadBeforeStart - (BOOK_START - 1));
+  let readDaysCount = 0;
+  let maxPageReached = state.lastReadBeforeStart;
+
+  sched.forEach(item => {
+    const c = state.checks[item.key] || {};
+    if (c.read) {
+      readPages += item.count;
+      readDaysCount += 1;
+      if (item.to > maxPageReached) maxPageReached = item.to;
+    }
+  });
+  readPages = Math.min(TOTAL_BOOK_PAGES, readPages);
+  const pct = Math.round((readPages / TOTAL_BOOK_PAGES) * 100);
+  const remainPages = Math.max(0, TOTAL_BOOK_PAGES - readPages);
+  const avgDaily = Math.ceil((BOOK_END - state.lastReadBeforeStart) / DAYS.length);
+
+  document.getElementById('progressText').textContent = `${readPages} / ${TOTAL_BOOK_PAGES}쪽 (${pct}%)`;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+  document.getElementById('readDaysVal').textContent = `${readDaysCount} / ${DAYS.length}일`;
+  document.getElementById('remainPagesVal').textContent = `${remainPages}쪽`;
+  document.getElementById('dailyAvgVal').textContent = `약 ${avgDaily}쪽`;
+
+  // Chapters
+  const chapList = document.getElementById('chapList');
+  chapList.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const done = maxPageReached >= ch.end;
+    const div = document.createElement('div');
+    div.className = 'chap-item' + (done ? ' done' : '');
+    div.innerHTML = `<span>${done ? '✅ ' : '📘 '}${ch.name}</span><span class="chap-pages">${ch.start}~${ch.end}쪽</span>`;
+    chapList.appendChild(div);
+  });
+
+  // Days
+  const dayList = document.getElementById('dayList');
+  dayList.innerHTML = '';
+  sched.forEach(item => {
+    const c = state.checks[item.key] || { read: false, morning: false, evening: false, memo: '' };
+    const allDone = !!(c.read && c.morning && c.evening);
+    if (state.onlyIncomplete && allDone) return;
+
+    const card = document.createElement('div');
+    card.className = 'day-card' + (item.key === todayKey ? ' today' : '') + (allDone ? ' all-done' : '');
+    card.id = 'day-' + item.key;
+
+    const dowCls = item.dow === 6 ? 'sat' : (item.dow === 0 ? 'sun' : '');
+    const todayBadge = item.key === todayKey ? '<span class="today-badge">오늘</span>' : '';
+    const pageText = item.count > 0 ? `${item.from} ~ ${item.to}쪽 (${item.count}쪽)` : '완독!';
+
+    card.innerHTML = `
+      <div class="day-top">
+        <div class="day-date">${item.label} <span class="${dowCls}">(${item.dowName})</span>${todayBadge}</div>
+        <div class="day-pages">${pageText}</div>
+      </div>
+      <div class="checks">
+        <button class="chk-btn ${c.read ? 'checked' : ''}" data-key="${item.key}" data-field="read">
+          <div class="box">${c.read ? '✓' : ''}</div>
+          <span>연찬</span>
+        </button>
+        <button class="chk-btn ${c.morning ? 'checked' : ''}" data-key="${item.key}" data-field="morning">
+          <div class="box">${c.morning ? '✓' : ''}</div>
+          <span>아침 근행</span>
+        </button>
+        <button class="chk-btn ${c.evening ? 'checked' : ''}" data-key="${item.key}" data-field="evening">
+          <div class="box">${c.evening ? '✓' : ''}</div>
+          <span>저녁 근행</span>
+        </button>
+      </div>
+      <input class="memo-input" type="text" placeholder="오늘 마음에 남긴 구절이나 한 줄 메모" value="${(c.memo || '').replace(/"/g, '&quot;')}" data-memo-key="${item.key}">
+    `;
+    dayList.appendChild(card);
+  });
+
+  document.querySelectorAll('.chk-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.getAttribute('data-key');
+      const f = btn.getAttribute('data-field');
+      if (!state.checks[k]) state.checks[k] = { read: false, morning: false, evening: false, memo: '' };
+      state.checks[k][f] = !state.checks[k][f];
+      saveState();
+      render();
+    });
+  });
+
+  document.querySelectorAll('.memo-input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const k = inp.getAttribute('data-memo-key');
+      if (!state.checks[k]) state.checks[k] = { read: false, morning: false, evening: false, memo: '' };
+      state.checks[k].memo = inp.value;
+      saveState();
+    });
+  });
+}
+
+document.getElementById('applyStartBtn').addEventListener('click', () => {
+  const v = parseInt(document.getElementById('alreadyReadInput').value, 10);
+  if (!isNaN(v) && v >= 6 && v < BOOK_END) {
+    state.lastReadBeforeStart = v;
+    saveState();
+    render();
+  }
+});
+
+document.getElementById('goTodayBtn').addEventListener('click', () => {
+  const el = document.getElementById('day-' + getTodayKey()) || document.getElementById('day-2026-12-11');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+document.getElementById('filterBtn').addEventListener('click', () => {
+  state.onlyIncomplete = !state.onlyIncomplete;
+  document.getElementById('filterBtn').textContent = state.onlyIncomplete ? '전체 날짜 보기' : '미완료만 보기';
+  render();
+});
+
+loadState();
+render();
+</script>
+</body>
+</html>

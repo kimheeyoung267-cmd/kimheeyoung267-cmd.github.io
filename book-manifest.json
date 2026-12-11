@@ -1,0 +1,16 @@
+{
+  "name": "신인간혁명 30권(하) 연찬표",
+  "short_name": "신인혁명 연찬표",
+  "start_url": "./reading.html?v=1",
+  "display": "standalone",
+  "background_color": "#f3faf5",
+  "theme_color": "#dff3e7",
+  "icons": [
+    {
+      "src": "book-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
