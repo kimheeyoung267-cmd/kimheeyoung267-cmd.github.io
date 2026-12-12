@@ -144,6 +144,40 @@
   .memo:focus{border-color:var(--accent)}
   .day-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12px;color:var(--muted);font-weight:700}
   .star-on{color:#e69900;font-weight:900}
+  .reward-box{
+    margin-top:10px;
+    background:#faf5ff;
+    border:1.5px solid #e9d8fd;
+    border-radius:16px;
+    padding:12px;
+  }
+  .reward-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .reward-title{font-size:14px;font-weight:900;color:#553c9a}
+  .reward-stat{font-size:12.5px;font-weight:800;color:#6b46c1}
+  .grapes{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:6px 0 8px}
+  .grape{
+    aspect-ratio:1;border-radius:999px;
+    border:1.5px solid #d6bcfa;background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;color:#9f7aea;
+    cursor:pointer;user-select:none;transition:.12s;
+  }
+  .grape.on{background:linear-gradient(135deg,#9f7aea,#805ad5);border-color:#6b46c1;color:#fff;box-shadow:0 2px 6px rgba(128,90,213,.28)}
+  .reward-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .grape-btn{
+    border:1px solid #d6bcfa;background:#fff;color:#553c9a;
+    border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;
+  }
+  .grape-btn.primary{background:#805ad5;border-color:#805ad5;color:#fff}
+  .day-rewards{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .r-chip{
+    flex:1;min-width:120px;
+    border:1.5px solid #e2e8f0;background:#fff;color:var(--muted);
+    border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;
+    cursor:pointer;text-align:center;user-select:none;
+  }
+  .r-chip.phone.on{background:#ebf8ff;border-color:#63b3ed;color:#2b6cb0}
+  .r-chip.grape-day.on{background:#f3e8ff;border-color:#b794f4;color:#553c9a}
 </style>
 </head>
 <body>
@@ -166,6 +200,17 @@
         <span id="progVal">0 / 0 완료 (0%)</span>
       </div>
       <div class="bar"><div class="bar-fill" id="progBar"></div></div>
+    </div>
+    <div class="reward-box">
+      <div class="reward-head">
+        <span class="reward-title" id="grapeTitle">🍇 포도송이 용돈판 (30알 = 5,000원)</span>
+        <span class="reward-stat" id="grapeStat">0 / 30알 · 누적 용돈 0원</span>
+      </div>
+      <div class="grapes" id="grapeGrid"></div>
+      <div class="reward-actions">
+        <span style="font-size:12px;color:#6b46c1;font-weight:700" id="grapeMsg">포도알을 눌러 칠하거나 아래 카드에서 +2알 받기!</span>
+        <button class="grape-btn primary" id="grapeResetBtn" type="button" style="display:none">🎉 5,000원 받음! 새 포도송이 시작</button>
+      </div>
     </div>
   </div>
 
@@ -193,6 +238,9 @@ if (!state.names) state.names = ['형', '동생'];
 if (typeof state.activeKid !== 'number') state.activeKid = 0;
 if (!state.checks) state.checks = [{}, {}];
 if (!state.memos) state.memos = [{}, {}];
+if (!state.grapes) state.grapes = [0, 0];
+if (!state.allowance) state.allowance = [0, 0];
+if (!state.dayRewards) state.dayRewards = [{}, {}];
 
 let showAll = false;
 
@@ -374,6 +422,33 @@ function render() {
   document.getElementById('progVal').textContent = `${doneTasks} / ${totalTasks} 완료 (${pct}%)`;
   document.getElementById('progBar').style.width = `${pct}%`;
 
+  const gCount = Math.max(0, Math.min(30, state.grapes[k] || 0));
+  const money = (state.allowance[k] || 0).toLocaleString();
+  document.getElementById('grapeTitle').textContent = `🍇 ${state.names[k]} 포도송이 (30알 = 5,000원)`;
+  document.getElementById('grapeStat').textContent = `${gCount} / 30알 · 누적 용돈 ${money}원`;
+  const grapeGrid = document.getElementById('grapeGrid');
+  grapeGrid.innerHTML = '';
+  for (let i = 1; i <= 30; i++) {
+    const g = document.createElement('div');
+    g.className = `grape${i <= gCount ? ' on' : ''}`;
+    g.textContent = i <= gCount ? '🍇' : i;
+    g.addEventListener('click', () => {
+      state.grapes[k] = (i === gCount) ? i - 1 : i;
+      save();
+      render();
+    });
+    grapeGrid.appendChild(g);
+  }
+  const resetBtn = document.getElementById('grapeResetBtn');
+  const grapeMsg = document.getElementById('grapeMsg');
+  if (gCount >= 30) {
+    resetBtn.style.display = 'inline-block';
+    grapeMsg.textContent = '🎉 30알 다 채웠어요! 용돈 5,000원 달성!';
+  } else {
+    resetBtn.style.display = 'none';
+    grapeMsg.textContent = `5,000원까지 ${30 - gCount}알 남았어요! (눌러서 직접 조절 가능)`;
+  }
+
   const todayStr = fmtId(new Date());
   let anchorIdx = ALL_DAYS.findIndex(d => fmtId(d.date) === todayStr);
   if (anchorIdx < 0) anchorIdx = 0;
@@ -431,12 +506,44 @@ function render() {
       save();
     });
 
+    const rewards = document.createElement('div');
+    rewards.className = 'day-rewards';
+    const dRew = state.dayRewards[k];
+
+    const phoneBtn = document.createElement('div');
+    const phoneOn = !!dRew[`${id}_phone`];
+    phoneBtn.className = `r-chip phone${phoneOn ? ' on' : ''}`;
+    phoneBtn.textContent = phoneOn ? '📱 폰·태블릿 25분 ✓' : '📱 폰·태블릿 25분 보상';
+    phoneBtn.addEventListener('click', () => {
+      dRew[`${id}_phone`] = !dRew[`${id}_phone`];
+      save();
+      render();
+    });
+
+    const grapeDayBtn = document.createElement('div');
+    const grapeOn = !!dRew[`${id}_grape`];
+    grapeDayBtn.className = `r-chip grape-day${grapeOn ? ' on' : ''}`;
+    grapeDayBtn.textContent = grapeOn ? '🍇 포도알 +2알 받음 ✓' : '🍇 다 했어요! 포도 +2알';
+    grapeDayBtn.addEventListener('click', () => {
+      if (dRew[`${id}_grape`]) {
+        dRew[`${id}_grape`] = false;
+        state.grapes[k] = Math.max(0, (state.grapes[k] || 0) - 2);
+      } else {
+        dRew[`${id}_grape`] = true;
+        state.grapes[k] = Math.min(30, (state.grapes[k] || 0) + 2);
+      }
+      save();
+      render();
+    });
+
+    rewards.append(phoneBtn, grapeDayBtn);
+
     const foot = document.createElement('div');
     foot.className = 'day-foot';
     const allClear = dayDone === info.items.length;
     foot.innerHTML = `<span>오늘 ${dayDone} / ${info.items.length} 완료</span><span class="${allClear ? 'star-on' : ''}">${allClear ? '★ 오늘 미션 성공!' : ''}</span>`;
 
-    card.append(head, hint, list, memo, foot);
+    card.append(head, hint, list, rewards, memo, foot);
     grid.appendChild(card);
   });
 }
@@ -451,6 +558,13 @@ document.getElementById('renameBtn').addEventListener('click', () => {
     save();
     render();
   }
+});
+document.getElementById('grapeResetBtn').addEventListener('click', () => {
+  const k = state.activeKid;
+  state.allowance[k] = (state.allowance[k] || 0) + 5000;
+  state.grapes[k] = 0;
+  save();
+  render();
 });
 document.getElementById('toggleAllBtn').addEventListener('click', () => { showAll = !showAll; render(); });
 document.getElementById('todayBtn').addEventListener('click', () => {
