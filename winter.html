@@ -248,7 +248,7 @@ function getTasksForDay(d, idx) {
           { id: 'pray_am', label: '09:00 방과후 가기 전 · 아침 근행 & 5분 창제', cls: 'pray' },
           { id: 'kumon', label: '13:30 구몬 수학 + 태블릿 (국·사·과 중 1개)', cls: '' },
           { id: 'eng', label: '13:50 영단어 5개 암기 + EBS 영어 1강', cls: '' },
-          { id: 'hanja', label: '14:10 EBS 참 쉬운 급수 한자 8급 (강의 1챕터)', cls: '' },
+          { id: 'hanja', label: '14:10 EBS 어휘가 독해다! 한자 (강의 1챕터)', cls: '' },
           { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
           { id: 'pray_pm', label: '20:35 공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
         ]
@@ -256,7 +256,7 @@ function getTasksForDay(d, idx) {
           { id: 'pray_am', label: '09:40 공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
           { id: 'kumon', label: '10:00 구몬 수학 + 태블릿 (국·사·과 중 1개)', cls: '' },
           { id: 'eng', label: '10:40 영단어 5개 암기 + EBS 영어 1강', cls: '' },
-          { id: 'hanja', label: '11:20 EBS 참 쉬운 급수 한자 8급 (강의 1챕터)', cls: '' },
+          { id: 'hanja', label: '11:20 EBS 어휘가 독해다! 한자 (강의 1챕터)', cls: '' },
           ...(dow === 2 ? [{ id: 'sport', label: '16:00 신나는 운동 (줄넘기 · 자전거 · 산책)', cls: 'sport' }] : []),
           ...(isThu ? [{ id: 'sport', label: '15:00 신나는 운동 (줄넘기 · 자전거 · 산책)', cls: 'sport' }, { id: 'kumon_t', label: '16:00 ~ 16:30 구몬 선생님 방문 수업', cls: '' }] : []),
           { id: 'pm30', label: '17:00 ~ 17:30 구몬 태블릿 & 독서/복습 워밍업', cls: '' },
@@ -271,16 +271,16 @@ function getTasksForDay(d, idx) {
       ? [
           { id: 'pray_am', label: '09:00 방과후 가기 전 · 아침 근행 & 5분 창제', cls: 'pray' },
           { id: 'math_rev', label: '13:30 디딤돌 기본 5-1 틀린 문제 다시 보기 + 구몬', cls: '' },
-          { id: 'eng', label: '13:50 영단어 5개 + 초등영문법 777 복습', cls: '' },
-          { id: 'hanja', label: '14:05 EBS 참 쉬운 급수 한자 8급 복습', cls: '' },
+          { id: 'eng', label: '13:50 영단어 5개 + EBS 초등영문법 777 복습', cls: '' },
+          { id: 'hanja', label: '14:05 EBS 어휘가 독해다! 한자 복습', cls: '' },
           { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
           { id: 'pray_pm', label: '20:35 공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
         ]
       : [
           { id: 'pray_am', label: '09:40 공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
           { id: 'math_rev', label: '10:00 디딤돌 기본 5-1 틀린 문제 다시 보기 + 구몬', cls: '' },
-          { id: 'eng', label: '10:40 영단어 5개 + 초등영문법 777 복습', cls: '' },
-          { id: 'hanja', label: '11:20 EBS 참 쉬운 급수 한자 8급 복습 + 태블릿', cls: '' },
+          { id: 'eng', label: '10:40 영단어 5개 + EBS 초등영문법 777 복습', cls: '' },
+          { id: 'hanja', label: '11:20 EBS 어휘가 독해다! 한자 복습 + 태블릿', cls: '' },
           ...(dow === 2 ? [{ id: 'sport', label: '16:00 신나는 운동 (줄넘기 · 자전거 · 산책)', cls: 'sport' }] : []),
           ...(isThu ? [{ id: 'sport', label: '15:00 신나는 운동 (줄넘기 · 자전거 · 산책)', cls: 'sport' }, { id: 'kumon_t', label: '16:00 ~ 16:30 구몬 선생님 방문 수업', cls: '' }] : []),
           { id: 'pm30', label: '17:00 ~ 17:30 국·사·과 마무리 (뿌리깊은5 · 한끝5-2 · 오투5-2)', cls: '' },
@@ -299,7 +299,7 @@ function getTasksForDay(d, idx) {
         { id: 'pray_am', label: '09:00 방과후 가기 전 · 아침 근행 & 창제', cls: 'pray' },
         { id: 'kumon', label: '13:30 구몬 수학 (20분)', cls: '' },
         { id: 'eng', label: '13:50 영단어 5개 암기 (10분)', cls: '' },
-        { id: 'hanja', label: '14:00 EBS 참 쉬운 급수 한자 8급 + 쓰기 (15분)', cls: '' },
+        { id: 'hanja', label: '14:00 EBS 어휘가 독해다! 한자 + 쓰기 (15분)', cls: '' },
         { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
         { id: 'pray_pm', label: '20:35 하루 마감 · 저녁 근행 & 창제', cls: 'pray' }
       ]
@@ -309,9 +309,9 @@ function getTasksForDay(d, idx) {
   const mainItems = [
     { id: 'pray_am', label: '09:40 공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
     { id: 'math', label: '10:00 구몬 수학 + 디딤돌 초등수학 기본 5-1 (2~3쪽)', cls: '' },
-    { id: 'eng', label: '10:40 영단어 5개 + 초등영문법 777 (1권) 1챕터', cls: '' },
+    { id: 'eng', label: '10:40 영단어 5개 + EBS 니콜쌤 초등영문법 777 (1권)', cls: '' },
     { id: 'tablet', label: '11:10 구몬 전과목 태블릿 (국·사·과)', cls: '' },
-    { id: 'hanja', label: '11:35 EBS 참 쉬운 급수 한자 8급 + 쓰기', cls: '' }
+    { id: 'hanja', label: '11:35 EBS 어휘가 독해다! 한자 + 쓰기', cls: '' }
   ];
   if (dow === 2) mainItems.push({ id: 'sport', label: '16:00 신나는 운동 (줄넘기 · 자전거/씽씽카)', cls: 'sport' });
   if (isThu) {
