@@ -215,55 +215,56 @@ function getTasksForDay(d, idx) {
   const isFinal = idx >= 52; // 2/22 ~ 2/28
 
   if (wknd) {
+    const isSat = (dow === 6);
     const wkItems = [
-      { id: 'pray_am', label: '아침 근행 · 5분 창제', cls: 'pray' },
-      { id: 'catchup', label: '밀린 공부 1개 보충 (없으면 패스)', cls: '' }
+      { id: 'pray_am', label: '10:00 아침 근행 · 5분 창제', cls: 'pray' },
+      { id: 'catchup', label: '10:30 밀린 공부 1개 보충 (없으면 패스)', cls: '' }
     ];
-    if (dow === 6) wkItems.push({ id: 'sport', label: '아빠와 운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+    if (isSat) wkItems.push({ id: 'sport', label: '15:00 아빠와 운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
     wkItems.push(
-      { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
-      { id: 'pray_pm', label: '저녁 근행 · 5분 창제', cls: 'pray' }
+      { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
+      { id: 'pray_pm', label: '20:35 저녁 근행 · 5분 창제', cls: 'pray' }
     );
     return {
       phase: '주말 자유·보충',
       badgeClass: 'wknd',
-      hint: dow === 6 ? '토요일: 아빠와 운동하고 근행·창제와 책 읽기를 챙겨요' : '일요일: 푹 쉬고 근행·창제와 책 읽기만 챙겨요',
+      hint: isSat ? '토요일: 15:00 아빠와 신나게 운동하고 저녁엔 책 읽기!' : '일요일: 하루 종일 푹 쉬고 저녁에 책 읽기!',
       items: wkItems
     };
   }
 
   const isAfterSchool = (dow === 3 || dow === 5); // 수, 금
-  const isSportDay = (dow === 2 || dow === 4 || dow === 6); // 화, 목, 토 주 3회
+  const isSportDay = (dow === 2 || dow === 4); // 화, 목
   const hint = isAfterSchool
-    ? '수·금: 방과후 끝난 뒤 오후 1:30 ~ 2:15 (가볍게 45분 컷!)'
-    : '월·화·목: 오전 10:00 ~ 11:45 (점심 전에 깔끔히 끝내기!)';
+    ? '수·금: 방과후(10~12시) 다녀와서 점심 먹고 13:30에 45분 집중!'
+    : '월·화·목: 09:40 근행 후 10:00~11:55 공부 (점심 전에 싹 끝내기!)';
 
   if (isWarmup) {
     const items = [
-      { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
-      { id: 'kumon', label: '구몬 수학 + 태블릿 (국·사·과 중 1개)', cls: '' },
-      { id: 'eng', label: '영단어 5개 암기 + EBS 영어 강의 1강', cls: '' },
-      { id: 'hanja', label: 'EBS 한자 강의 1챕터', cls: '' }
+      { id: 'pray_am', label: '09:40 공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
+      { id: 'kumon', label: '10:00 구몬 수학 + 태블릿 (국·사·과 중 1개)', cls: '' },
+      { id: 'eng', label: '10:40 영단어 5개 암기 + EBS 영어 1강', cls: '' },
+      { id: 'hanja', label: '11:20 EBS 한자 강의 1챕터', cls: '' }
     ];
-    if (isSportDay) items.push({ id: 'sport', label: '운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+    if (isSportDay) items.push({ id: 'sport', label: '16:30 신나는 운동 (줄넘기 · 자전거 · 산책)', cls: 'sport' });
     items.push(
-      { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
-      { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+      { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
+      { id: 'pray_pm', label: '20:35 공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
     );
     return { phase: '1주차 워밍업', badgeClass: 'warm', hint, items };
   }
 
   if (isFinal) {
     const items = [
-      { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
-      { id: 'math_rev', label: '5-1 수학 틀린 문제 다시 보기 + 구몬', cls: '' },
-      { id: 'eng', label: '영단어 5개 + 영어 복습', cls: '' },
-      { id: 'hanja', label: '한자 복습 + 구몬 태블릿', cls: '' }
+      { id: 'pray_am', label: '09:40 공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
+      { id: 'math_rev', label: '10:00 5-1 수학 틀린 문제 다시 보기 + 구몬', cls: '' },
+      { id: 'eng', label: '10:40 영단어 5개 + 영어 복습', cls: '' },
+      { id: 'hanja', label: '11:20 한자 복습 + 구몬 태블릿', cls: '' }
     ];
-    if (isSportDay) items.push({ id: 'sport', label: '운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+    if (isSportDay) items.push({ id: 'sport', label: '16:30 신나는 운동 (줄넘기 · 자전거 · 산책)', cls: 'sport' });
     items.push(
-      { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
-      { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+      { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
+      { id: 'pray_pm', label: '20:35 공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
     );
     return { phase: '8주차 마무리', badgeClass: 'final', hint, items };
   }
@@ -274,27 +275,27 @@ function getTasksForDay(d, idx) {
       badgeClass: '',
       hint,
       items: [
-        { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
-        { id: 'kumon', label: '구몬 수학', cls: '' },
-        { id: 'eng', label: '영단어 5개 암기', cls: '' },
-        { id: 'hanja', label: 'EBS 한자 강의 1챕터 + 한자 쓰기', cls: '' },
-        { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
-        { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+        { id: 'pray_am', label: '09:00 방과후 가기 전 · 아침 근행 & 창제', cls: 'pray' },
+        { id: 'kumon', label: '13:30 구몬 수학 (20분)', cls: '' },
+        { id: 'eng', label: '13:50 영단어 5개 암기 (10분)', cls: '' },
+        { id: 'hanja', label: '14:00 EBS 한자 1챕터 + 한자 쓰기 (15분)', cls: '' },
+        { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
+        { id: 'pray_pm', label: '20:35 하루 마감 · 저녁 근행 & 창제', cls: 'pray' }
       ]
     };
   }
 
   const mainItems = [
-    { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
-    { id: 'math', label: '구몬 수학 + 5-1 수학 문제집 (2~3쪽)', cls: '' },
-    { id: 'eng', label: '영단어 5개 + 영어 강의 & 문제집 1강', cls: '' },
-    { id: 'tablet', label: '구몬 전과목 태블릿 (국·사·과 중 1개)', cls: '' },
-    { id: 'hanja', label: 'EBS 한자 강의 1챕터 + 한자 쓰기', cls: '' }
+    { id: 'pray_am', label: '09:40 공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
+    { id: 'math', label: '10:00 구몬 수학 + 5-1 문제집 2~3쪽', cls: '' },
+    { id: 'eng', label: '10:40 영단어 5개 + 영어 강의/문법', cls: '' },
+    { id: 'tablet', label: '11:10 구몬 전과목 태블릿 (국·사·과 중 1개)', cls: '' },
+    { id: 'hanja', label: '11:35 EBS 한자 1챕터 + 쓰기', cls: '' }
   ];
-  if (isSportDay) mainItems.push({ id: 'sport', label: '운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+  if (isSportDay) mainItems.push({ id: 'sport', label: '16:30 신나는 운동 (줄넘기 · 자전거/씽씽카)', cls: 'sport' });
   mainItems.push(
-    { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
-    { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+    { id: 'book', label: '20:00 저녁 독서 (책 읽기 30분)', cls: 'book' },
+    { id: 'pray_pm', label: '20:35 공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
   );
   return {
     phase: `${weekNum}주차 · 5-1 복습`,
