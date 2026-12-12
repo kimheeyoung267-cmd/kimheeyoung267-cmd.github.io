@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>쌍둥이 겨울방학 공부표</title>
+<link rel="icon" type="image/png" href="winter-icon.png">
+<link rel="apple-touch-icon" href="winter-icon.png">
+<link rel="manifest" href="winter-manifest.json">
+<style>
+  :root{
+    --bg:#f2f8ff;
+    --card:#ffffff;
+    --line:#d6e6f8;
+    --ink:#1e3552;
+    --muted:#5c7696;
+    --accent:#4a90e2;
+    --accent-soft:#e6f2ff;
+    --mint:#38b2ac;
+    --gold:#f6ad55;
+    --pink:#ed64a6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#e8f3ff 0%,var(--bg) 240px,#f7fbff 100%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    padding:14px 12px 48px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .hero{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:22px;
+    padding:16px 16px 14px;
+    box-shadow:0 8px 24px rgba(74,144,226,.08);
+    margin-bottom:12px;
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .title{font-size:20px;font-weight:900;margin:0;color:#1b3b66}
+  .sub{font-size:13px;color:var(--muted);margin:4px 0 0;line-height:1.45}
+  .kid-bar{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .kid-tab{
+    flex:1;min-width:100px;
+    border:1.5px solid var(--line);
+    background:#f7fbff;
+    color:var(--muted);
+    border-radius:14px;
+    padding:10px 12px;
+    font-size:15px;font-weight:800;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .kid-tab.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+    box-shadow:0 4px 12px rgba(74,144,226,.25);
+  }
+  .rename-btn{
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--muted);
+    border-radius:12px;
+    padding:9px 11px;
+    font-size:12px;font-weight:700;
+    cursor:pointer;
+  }
+  .progress-box{
+    margin-top:12px;
+    background:#f5faff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:10px 12px;
+  }
+  .progress-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:6px}
+  .bar{height:10px;background:#dcebfa;border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#63b3ed,#4299e1);width:0%;transition:width .25s}
+  .controls{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
+  .ctrl-btn{
+    border:1.5px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    border-radius:12px;
+    padding:8px 13px;
+    font-size:13px;font-weight:800;
+    cursor:pointer;
+  }
+  .ctrl-btn.primary{background:var(--accent-soft);border-color:#b8d7fa;color:#1d5ca8}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  .day-card{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:18px;
+    padding:13px;
+    box-shadow:0 4px 14px rgba(30,53,82,.04);
+  }
+  .day-card.today{border:2px solid var(--accent);box-shadow:0 6px 18px rgba(74,144,226,.15)}
+  .day-card.weekend{background:#fafdff}
+  .day-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+  .day-date{font-size:16px;font-weight:900}
+  .badge{
+    font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;
+    background:var(--accent-soft);color:#1f5fa8;
+  }
+  .badge.warm{background:#fff5e6;color:#b76e00}
+  .badge.wknd{background:#edf2f7;color:#4a5568}
+  .badge.final{background:#e6fffa;color:#234e52}
+  .time-hint{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px}
+  .tasks{display:flex;flex-direction:column;gap:6px}
+  .task{
+    display:flex;align-items:center;gap:9px;
+    border:1px solid #e2eefb;
+    background:#f9fcff;
+    border-radius:11px;
+    padding:8px 10px;
+    cursor:pointer;
+    user-select:none;
+    font-size:13.5px;font-weight:700;
+    transition:.12s;
+  }
+  .task.done{background:#e9f6ff;border-color:#90cdf4;color:#1a4b82}
+  .chk{
+    width:20px;height:20px;border-radius:6px;
+    border:2px solid #9cc2eb;background:#fff;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:900;flex-shrink:0;color:#fff;
+  }
+  .task.done .chk{background:var(--accent);border-color:var(--accent)}
+  .task.pray .chk{border-color:#f6ad55}
+  .task.pray.done{background:#fffaf0;border-color:#fbd38d;color:#975a16}
+  .task.pray.done .chk{background:#ed8936;border-color:#ed8936}
+  .task.book.done{background:#e6fffa;border-color:#81e6d9;color:#234e52}
+  .task.book.done .chk{background:#319795;border-color:#319795}
+  .task.sport.done{background:#f0fff4;border-color:#9ae6b4;color:#22543d}
+  .task.sport.done .chk{background:#38a169;border-color:#38a169}
+  .memo{
+    width:100%;margin-top:8px;border:1px solid #dce9f8;border-radius:10px;
+    padding:8px 10px;font-family:inherit;font-size:13px;color:var(--ink);
+    background:#fbfdff;resize:vertical;min-height:40px;outline:none;
+  }
+  .memo:focus{border-color:var(--accent)}
+  .day-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12px;color:var(--muted);font-weight:700}
+  .star-on{color:#e69900;font-weight:900}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <h1 class="title">❄️ 쌍둥이 초5 겨울방학 공부표</h1>
+        <p class="sub">2027.01.01 ~ 02.28 (8주) · 아침·저녁 근행·창제 + 공부 + 주3회 운동 + 저녁 독서</p>
+      </div>
+    </div>
+    <div class="kid-bar">
+      <button class="kid-tab active" id="tab-0" type="button">👦 형</button>
+      <button class="kid-tab" id="tab-1" type="button">👦 동생</button>
+      <button class="rename-btn" id="renameBtn" type="button">✎ 이름 바꾸기</button>
+    </div>
+    <div class="progress-box">
+      <div class="progress-head">
+        <span id="progLabel">전체 진행률</span>
+        <span id="progVal">0 / 0 완료 (0%)</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="progBar"></div></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn primary" id="todayBtn" type="button">오늘로 이동</button>
+    <button class="ctrl-btn" id="toggleAllBtn" type="button">전체 일정 보기</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const START = new Date(2027, 0, 1);
+const END = new Date(2027, 1, 28);
+const STORE_KEY = 'twin_winter_2027_v1';
+
+let state = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+})();
+if (!state.names) state.names = ['형', '동생'];
+if (typeof state.activeKid !== 'number') state.activeKid = 0;
+if (!state.checks) state.checks = [{}, {}];
+if (!state.memos) state.memos = [{}, {}];
+
+let showAll = false;
+
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function fmtId(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getTasksForDay(d, idx) {
+  const dow = d.getDay(); // 0 sun .. 6 sat
+  const wknd = (dow === 0 || dow === 6);
+  const weekNum = Math.floor(idx / 7) + 1;
+  const isWarmup = idx < 10; // 1/1 ~ 1/10
+  const isFinal = idx >= 52; // 2/22 ~ 2/28
+
+  if (wknd) {
+    const wkItems = [
+      { id: 'pray_am', label: '아침 근행 · 5분 창제', cls: 'pray' },
+      { id: 'catchup', label: '밀린 공부 1개 보충 (없으면 패스)', cls: '' }
+    ];
+    if (dow === 6) wkItems.push({ id: 'sport', label: '아빠와 운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+    wkItems.push(
+      { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
+      { id: 'pray_pm', label: '저녁 근행 · 5분 창제', cls: 'pray' }
+    );
+    return {
+      phase: '주말 자유·보충',
+      badgeClass: 'wknd',
+      hint: dow === 6 ? '토요일: 아빠와 운동하고 근행·창제와 책 읽기를 챙겨요' : '일요일: 푹 쉬고 근행·창제와 책 읽기만 챙겨요',
+      items: wkItems
+    };
+  }
+
+  const isAfterSchool = (dow === 3 || dow === 5); // 수, 금
+  const isSportDay = (dow === 2 || dow === 4 || dow === 6); // 화, 목, 토 주 3회
+  const hint = isAfterSchool
+    ? '수·금: 방과후 끝난 뒤 오후 1:30 ~ 2:15 (가볍게 45분 컷!)'
+    : '월·화·목: 오전 10:00 ~ 11:45 (점심 전에 깔끔히 끝내기!)';
+
+  if (isWarmup) {
+    const items = [
+      { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
+      { id: 'kumon', label: '구몬 수학 + 태블릿 (국·사·과 중 1개)', cls: '' },
+      { id: 'eng', label: '영단어 5개 암기 + EBS 영어 강의 1강', cls: '' },
+      { id: 'hanja', label: 'EBS 한자 강의 1챕터', cls: '' }
+    ];
+    if (isSportDay) items.push({ id: 'sport', label: '운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+    items.push(
+      { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
+      { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+    );
+    return { phase: '1주차 워밍업', badgeClass: 'warm', hint, items };
+  }
+
+  if (isFinal) {
+    const items = [
+      { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
+      { id: 'math_rev', label: '5-1 수학 틀린 문제 다시 보기 + 구몬', cls: '' },
+      { id: 'eng', label: '영단어 5개 + 영어 복습', cls: '' },
+      { id: 'hanja', label: '한자 복습 + 구몬 태블릿', cls: '' }
+    ];
+    if (isSportDay) items.push({ id: 'sport', label: '운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+    items.push(
+      { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
+      { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+    );
+    return { phase: '8주차 마무리', badgeClass: 'final', hint, items };
+  }
+
+  if (isAfterSchool) {
+    return {
+      phase: `${weekNum}주차 · 5-1 복습`,
+      badgeClass: '',
+      hint,
+      items: [
+        { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
+        { id: 'kumon', label: '구몬 수학', cls: '' },
+        { id: 'eng', label: '영단어 5개 암기', cls: '' },
+        { id: 'hanja', label: 'EBS 한자 강의 1챕터 + 한자 쓰기', cls: '' },
+        { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
+        { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+      ]
+    };
+  }
+
+  const mainItems = [
+    { id: 'pray_am', label: '공부 전 · 아침 근행 & 5분 창제', cls: 'pray' },
+    { id: 'math', label: '구몬 수학 + 5-1 수학 문제집 (2~3쪽)', cls: '' },
+    { id: 'eng', label: '영단어 5개 + 영어 강의 & 문제집 1강', cls: '' },
+    { id: 'tablet', label: '구몬 전과목 태블릿 (국·사·과 중 1개)', cls: '' },
+    { id: 'hanja', label: 'EBS 한자 강의 1챕터 + 한자 쓰기', cls: '' }
+  ];
+  if (isSportDay) mainItems.push({ id: 'sport', label: '운동 (줄넘기 · 자전거/씽씽카 · 산책)', cls: 'sport' });
+  mainItems.push(
+    { id: 'book', label: '저녁 독서 (책 읽기)', cls: 'book' },
+    { id: 'pray_pm', label: '공부 후 · 저녁 근행 & 5분 창제', cls: 'pray' }
+  );
+  return {
+    phase: `${weekNum}주차 · 5-1 복습`,
+    badgeClass: '',
+    hint,
+    items: mainItems
+  };
+}
+
+const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+function buildDays() {
+  const arr = [];
+  let cur = new Date(START);
+  let idx = 0;
+  while (cur <= END) {
+    arr.push({ date: new Date(cur), idx });
+    cur.setDate(cur.getDate() + 1);
+    idx++;
+  }
+  return arr;
+}
+const ALL_DAYS = buildDays();
+
+function render() {
+  const k = state.activeKid;
+  document.getElementById('tab-0').textContent = `👦 ${state.names[0]}`;
+  document.getElementById('tab-1').textContent = `👦 ${state.names[1]}`;
+  document.getElementById('tab-0').classList.toggle('active', k === 0);
+  document.getElementById('tab-1').classList.toggle('active', k === 1);
+
+  const checks = state.checks[k];
+  const memos = state.memos[k];
+
+  let totalTasks = 0;
+  let doneTasks = 0;
+  ALL_DAYS.forEach(({ date, idx }) => {
+    const id = fmtId(date);
+    const info = getTasksForDay(date, idx);
+    totalTasks += info.items.length;
+    info.items.forEach(it => {
+      if (checks[`${id}_${it.id}`]) doneTasks++;
+    });
+  });
+
+  const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  document.getElementById('progLabel').textContent = `${state.names[k]} 전체 달성률`;
+  document.getElementById('progVal').textContent = `${doneTasks} / ${totalTasks} 완료 (${pct}%)`;
+  document.getElementById('progBar').style.width = `${pct}%`;
+
+  const todayStr = fmtId(new Date());
+  let anchorIdx = ALL_DAYS.findIndex(d => fmtId(d.date) === todayStr);
+  if (anchorIdx < 0) anchorIdx = 0;
+
+  const visibleDays = showAll ? ALL_DAYS : ALL_DAYS.slice(Math.max(0, anchorIdx - 1), Math.min(ALL_DAYS.length, anchorIdx + 6));
+  document.getElementById('toggleAllBtn').textContent = showAll ? '7일만 보기' : '전체 59일 보기';
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  visibleDays.forEach(({ date, idx }) => {
+    const id = fmtId(date);
+    const dow = date.getDay();
+    const isToday = id === todayStr;
+    const isWknd = (dow === 0 || dow === 6);
+    const info = getTasksForDay(date, idx);
+
+    const card = document.createElement('div');
+    card.className = `day-card${isToday ? ' today' : ''}${isWknd ? ' weekend' : ''}`;
+    card.id = `day-${id}`;
+
+    const head = document.createElement('div');
+    head.className = 'day-head';
+    head.innerHTML = `<div class="day-date">${date.getMonth()+1}.${String(date.getDate()).padStart(2,'0')} (${dayNames[dow]})</div><span class="badge ${info.badgeClass}">${info.phase}</span>`;
+
+    const hint = document.createElement('div');
+    hint.className = 'time-hint';
+    hint.textContent = info.hint;
+
+    const list = document.createElement('div');
+    list.className = 'tasks';
+
+    let dayDone = 0;
+    info.items.forEach(it => {
+      const key = `${id}_${it.id}`;
+      const isDone = !!checks[key];
+      if (isDone) dayDone++;
+      const row = document.createElement('div');
+      row.className = `task ${it.cls}${isDone ? ' done' : ''}`;
+      row.innerHTML = `<span class="chk">${isDone ? '✓' : ''}</span><span>${it.label}</span>`;
+      row.addEventListener('click', () => {
+        checks[key] = !checks[key];
+        save();
+        render();
+      });
+      list.appendChild(row);
+    });
+
+    const memo = document.createElement('textarea');
+    memo.className = 'memo';
+    memo.placeholder = '오늘 읽은 책 제목이나 칭찬 메모';
+    memo.value = memos[id] || '';
+    memo.addEventListener('input', () => {
+      memos[id] = memo.value;
+      save();
+    });
+
+    const foot = document.createElement('div');
+    foot.className = 'day-foot';
+    const allClear = dayDone === info.items.length;
+    foot.innerHTML = `<span>오늘 ${dayDone} / ${info.items.length} 완료</span><span class="${allClear ? 'star-on' : ''}">${allClear ? '★ 오늘 미션 성공!' : ''}</span>`;
+
+    card.append(head, hint, list, memo, foot);
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('tab-0').addEventListener('click', () => { state.activeKid = 0; save(); render(); });
+document.getElementById('tab-1').addEventListener('click', () => { state.activeKid = 1; save(); render(); });
+document.getElementById('renameBtn').addEventListener('click', () => {
+  const k = state.activeKid;
+  const next = prompt(`${state.names[k]} 이름을 무엇으로 바꿀까요?`, state.names[k]);
+  if (next && next.trim()) {
+    state.names[k] = next.trim().slice(0, 12);
+    save();
+    render();
+  }
+});
+document.getElementById('toggleAllBtn').addEventListener('click', () => { showAll = !showAll; render(); });
+document.getElementById('todayBtn').addEventListener('click', () => {
+  const todayStr = fmtId(new Date());
+  const el = document.getElementById(`day-${todayStr}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+render();
+</script>
+</body>
+</html>

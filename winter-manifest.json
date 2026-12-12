@@ -1,0 +1,16 @@
+{
+  "name": "쌍둥이 겨울방학 공부표",
+  "short_name": "겨울방학 공부표",
+  "start_url": "./winter.html?v=1",
+  "display": "standalone",
+  "background_color": "#f2f8ff",
+  "theme_color": "#d8ecff",
+  "icons": [
+    {
+      "src": "winter-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
