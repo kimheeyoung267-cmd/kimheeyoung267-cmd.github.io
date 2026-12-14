@@ -1,7 +1,7 @@
 {
-  "name": "100만편 도전표",
-  "short_name": "100만편 도전표",
-  "start_url": "./?v=6",
+  "name": "도전체크표",
+  "short_name": "도전체크표",
+  "start_url": "./?v=7",
   "display": "standalone",
   "background_color": "#f6f3fa",
   "theme_color": "#ece2fa",
