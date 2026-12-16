@@ -61,6 +61,10 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .dlg-del{border:0;background:transparent;color:#9e8cb5;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
 .dlg-del:hover{background:#efe7fa;color:#7b58a6}
 .dlg-empty{font-size:14px;color:var(--muted);text-align:center;padding:8px 0 2px}
+.talk-wrap{grid-column:1/-1;margin-top:2px;display:flex;align-items:center;gap:8px;padding-top:6px;border-top:1px dashed #ece2f7}
+.talk-label{font-size:12px;font-weight:900;color:var(--pink-dark);white-space:nowrap}
+.talk-input{flex:1;min-width:0;border:1px solid #dfd3f2;border-radius:10px;background:#fcfaff;padding:7px 10px;font-family:inherit;font-size:14px;color:var(--ink);outline:none}
+.talk-input:focus{border-color:#9e7ec9;background:#fff}
 @media(max-width:460px){.dlg-form{grid-template-columns:1fr auto}.dlg-form .dlg-name-in{grid-column:1/-1}}
 @media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:14px}.day{padding:10px 9px;gap:6px}.hour input{width:27px;height:27px;border-radius:10px}.checks{gap:4px;max-width:100%}.hour{font-size:11px}.heart-actions{gap:3px}.heart-actions button{width:22px;height:22px;min-width:22px}}
 
@@ -339,8 +343,13 @@ function render(){
       memo.addEventListener('input',()=>{saved['memo_'+id]=memo.value;persist();});
       memoLabel.append(memo);memoWrap.append(memoLabel);
     }
+    const talkWrap=document.createElement('div');talkWrap.className='talk-wrap';
+    const talkLabel=document.createElement('span');talkLabel.className='talk-label';talkLabel.textContent='대화한 분';
+    const talkIn=document.createElement('input');talkIn.type='text';talkIn.className='talk-input';talkIn.placeholder='오늘 대화한 분 이름';talkIn.maxLength=40;talkIn.value=saved['talk_'+id]||'';
+    talkIn.addEventListener('input',()=>{saved['talk_'+id]=talkIn.value;persist();});
+    talkWrap.append(talkLabel,talkIn);
     const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
-    checks.append(heartActions);card.append(left,checks,meta);
+    checks.append(heartActions);card.append(left,checks,meta,talkWrap);
     if(!past) card.append(memoWrap); else if(memoValue.trim()) card.append(memoWrap);
     daysEl.append(card);
   });
