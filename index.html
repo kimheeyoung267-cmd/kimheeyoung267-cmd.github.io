@@ -601,7 +601,6 @@ document.getElementById('reset').onclick=()=>{if(confirm('저장된 체크 기�
             <span>오늘 연찬 완료</span>
           </button>
         </div>
-        <input class="memo-input" type="text" placeholder="오늘 마음에 남긴 구절이나 한 줄 메모" value="${(c.memo||'').replace(/"/g,'&quot;')}" data-rmemo-key="${item.key}">
       `;
       dayList.appendChild(card);
     });
@@ -612,14 +611,6 @@ document.getElementById('reset').onclick=()=>{if(confirm('저장된 체크 기�
         if(!rState.checks[k])rState.checks[k]={read:false,memo:''};
         rState.checks[k].read=!rState.checks[k].read;
         saveR(); renderR();
-      });
-    });
-    dayList.querySelectorAll('.memo-input').forEach(inp=>{
-      inp.addEventListener('input',()=>{
-        const k=inp.getAttribute('data-rmemo-key');
-        if(!rState.checks[k])rState.checks[k]={read:false,memo:''};
-        rState.checks[k].memo=inp.value;
-        saveR();
       });
     });
   }
