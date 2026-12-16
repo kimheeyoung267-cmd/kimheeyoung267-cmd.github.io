@@ -49,6 +49,19 @@ body{margin:0;background:radial-gradient(circle at 12% 5%,#fff 0 8%,transparent 
 
 .add-heart{padding:4px 7px;border-radius:8px;font-size:12px;white-space:nowrap}.daymeta{grid-column:1/-1;border-top:1px solid #ebe2f6;padding:10px 2px 2px;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:#6d5f7d;line-height:1.65}.daymeta span{white-space:normal}.daymeta b{color:#7752a3;font-size:16.5px;font-weight:900}.daymeta .carry{color:#5e7d6c}.daymeta .used{color:#6d598a}
 details summary{font-weight:800;cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}.footerline{height:1px;background:var(--line);margin:15px 0}.promise{font-size:16px;font-weight:900;line-height:1.8;color:#77569e}.tiny{font-size:13px;color:var(--muted);line-height:1.7}
+/* 개인대화 한 줄 기원 */
+.dlg-form{display:grid;grid-template-columns:115px 1fr auto;gap:7px;align-items:center}
+.dlg-input{width:100%;border:1.5px solid #dfd3f2;border-radius:12px;background:#fcfaff;padding:10px 11px;font-family:inherit;font-size:15px;color:var(--ink);outline:none}
+.dlg-input:focus{border-color:#9e7ec9;background:#fff}
+.dlg-add{border:0;border-radius:12px;padding:10px 14px;font-family:inherit;font-size:15px;font-weight:900;background:linear-gradient(135deg,#b699e0,#8660b8);color:#fff;cursor:pointer;white-space:nowrap}
+.dlg-list{display:grid;gap:7px;margin-top:12px}
+.dlg-item{display:flex;align-items:center;gap:8px;border:1px solid #e5dcf2;border-radius:12px;background:#fff;padding:10px 12px;font-size:15px;line-height:1.45}
+.dlg-name{color:var(--pink-dark);font-weight:900;white-space:nowrap}
+.dlg-pray{flex:1;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+.dlg-del{border:0;background:transparent;color:#9e8cb5;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
+.dlg-del:hover{background:#efe7fa;color:#7b58a6}
+.dlg-empty{font-size:14px;color:var(--muted);text-align:center;padding:8px 0 2px}
+@media(max-width:460px){.dlg-form{grid-template-columns:1fr auto}.dlg-form .dlg-name-in{grid-column:1/-1}}
 @media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:14px}.day{padding:10px 9px;gap:6px}.hour input{width:27px;height:27px;border-radius:10px}.checks{gap:4px;max-width:100%}.hour{font-size:11px}.heart-actions{gap:3px}.heart-actions button{width:22px;height:22px;min-width:22px}}
 
 /* 통합 앱 상단 탭 */
@@ -148,6 +161,15 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
     <button class="secondary" id="allBtn">전체 일정 보기</button>
   </div>
   <div id="days" class="days" style="margin-top:12px"></div>
+</section>
+<section class="panel" id="dialoguePanel">
+  <h2 style="margin:0 0 10px">♡ MY DIALOGUE · 개인대화 ♡</h2>
+  <form class="dlg-form" id="dlgForm">
+    <input type="text" id="dlgName" class="dlg-input dlg-name-in" placeholder="이름 (예: 김OO)" maxlength="20">
+    <input type="text" id="dlgPray" class="dlg-input" placeholder="기원해 줄 한 줄" maxlength="80">
+    <button type="submit" class="dlg-add">추가</button>
+  </form>
+  <div class="dlg-list" id="dlgList"></div>
 </section>
 <section class="panel">
   <h2>♡ THE PROMISE ♡</h2>
@@ -354,6 +376,64 @@ function update(){
   });
 }
 render();
+(function(){
+  const form=document.getElementById('dlgForm');
+  const nameIn=document.getElementById('dlgName');
+  const prayIn=document.getElementById('dlgPray');
+  const listEl=document.getElementById('dlgList');
+  function renderDialogues(){
+    const items=Array.isArray(saved.dialogues)?saved.dialogues:[];
+    listEl.innerHTML='';
+    if(!items.length){
+      const empty=document.createElement('div');
+      empty.className='dlg-empty';
+      empty.textContent='대화한 분 이름과 기원해 줄 한 줄을 적어 보세요.';
+      listEl.append(empty);
+      return;
+    }
+    items.forEach((item,idx)=>{
+      const row=document.createElement('div');
+      row.className='dlg-item';
+      if(item.name){
+        const n=document.createElement('span');
+        n.className='dlg-name';
+        n.textContent=item.name;
+        row.append(n);
+      }
+      const p=document.createElement('span');
+      p.className='dlg-pray';
+      p.textContent=(item.name&&item.pray?'· ':'')+(item.pray||'');
+      row.append(p);
+      const del=document.createElement('button');
+      del.type='button';
+      del.className='dlg-del';
+      del.textContent='×';
+      del.title='삭제';
+      del.setAttribute('aria-label','삭제');
+      del.addEventListener('click',()=>{
+        if(!confirm('이 개인대화 기록을 삭제할까요?')) return;
+        saved.dialogues.splice(idx,1);
+        persist();
+        renderDialogues();
+      });
+      row.append(del);
+      listEl.append(row);
+    });
+  }
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=nameIn.value.trim();
+    const pray=prayIn.value.trim();
+    if(!name&&!pray){nameIn.focus();return;}
+    if(!Array.isArray(saved.dialogues)) saved.dialogues=[];
+    saved.dialogues.unshift({id:Date.now(),name,pray});
+    persist();
+    nameIn.value='';
+    prayIn.value='';
+    renderDialogues();
+  });
+  renderDialogues();
+})();
 document.getElementById('todayBtn').onclick=()=>{const el=document.getElementById('day-'+iso(new Date()));if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}else{alert('오늘은 도전 기간이 아닙니다.');}};
 let expanded=false;
 document.getElementById('allBtn').onclick=()=>{expanded=!expanded;document.querySelectorAll('.day').forEach((el,i)=>{el.style.display=expanded?'grid':(i<7?'grid':'none');});document.getElementById('allBtn').textContent=expanded?'최근 7일만 보기':'전체 일정 보기';};
