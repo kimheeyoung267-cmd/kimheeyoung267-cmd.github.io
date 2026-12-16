@@ -405,6 +405,19 @@ function update(){
       meta.innerHTML=`<span>실제 창제 <b>${hoursText(v.actual)}시간</b></span><span>목표 인정 <b>${hoursText(v.credited)} / ${DAILY_GOAL}시간</b></span><span class="used">이월 사용 ${hoursText(carryUsed)}시간</span><span class="carry">다음 날 이월 +${hoursText(v.carryOut)}시간</span>`;
     }
   });
+  if(typeof applyDayVisibility==='function') applyDayVisibility();
+}
+let expanded=false;
+function applyDayVisibility(){
+  const cards=document.querySelectorAll('.day');
+  const todayId=iso(new Date());
+  const idx=dateList.findIndex(d=>iso(d)===todayId);
+  const startIdx=idx>=0?Math.max(0,Math.min(dateList.length-7,idx-2)):0;
+  cards.forEach((el,i)=>{
+    el.style.display=expanded?'grid':(i>=startIdx&&i<startIdx+7?'grid':'none');
+  });
+  const allBtn=document.getElementById('allBtn');
+  if(allBtn) allBtn.textContent=expanded?'최근 7일만 보기':'전체 일정 보기';
 }
 render();
 (function(){
@@ -465,10 +478,9 @@ render();
   });
   renderDialogues();
 })();
-document.getElementById('todayBtn').onclick=()=>{const el=document.getElementById('day-'+iso(new Date()));if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}else{alert('오늘은 도전 기간이 아닙니다.');}};
-let expanded=false;
-document.getElementById('allBtn').onclick=()=>{expanded=!expanded;document.querySelectorAll('.day').forEach((el,i)=>{el.style.display=expanded?'grid':(i<7?'grid':'none');});document.getElementById('allBtn').textContent=expanded?'최근 7일만 보기':'전체 일정 보기';};
-document.querySelectorAll('.day').forEach((el,i)=>{if(i>=7)el.style.display='none';});
+document.getElementById('todayBtn').onclick=()=>{const el=document.getElementById('day-'+iso(new Date()));if(el){if(el.style.display==='none'){expanded=true;applyDayVisibility();}el.scrollIntoView({behavior:'smooth',block:'center'});}else{alert('오늘은 도전 기간이 아닙니다.');}};
+document.getElementById('allBtn').onclick=()=>{expanded=!expanded;applyDayVisibility();};
+applyDayVisibility();
 document.getElementById('reset').onclick=()=>{if(confirm('저장된 체크 기록과 오늘의 결의 메모를 모두 지울까요? (기원문과 기존 70시간은 유지됩니다)')){saved={prayer:saved.prayer||''};persist();render();}};
 
 // 상단 탭 전환
