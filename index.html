@@ -61,10 +61,16 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .dlg-del{border:0;background:transparent;color:#9e8cb5;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
 .dlg-del:hover{background:#efe7fa;color:#7b58a6}
 .dlg-empty{font-size:14px;color:var(--muted);text-align:center;padding:8px 0 2px}
-.talk-wrap{grid-column:1/-1;margin-top:2px;display:flex;align-items:center;gap:8px;padding-top:6px;border-top:1px dashed #ece2f7}
+.talk-wrap{grid-column:1/-1;margin-top:2px;display:grid;gap:6px;padding-top:8px;border-top:1px dashed #ece2f7}
+.talk-row{display:flex;align-items:center;gap:6px}
 .talk-label{font-size:12px;font-weight:900;color:var(--pink-dark);white-space:nowrap}
 .talk-input{flex:1;min-width:0;border:1px solid #dfd3f2;border-radius:10px;background:#fcfaff;padding:7px 10px;font-family:inherit;font-size:14px;color:var(--ink);outline:none}
 .talk-input:focus{border-color:#9e7ec9;background:#fff}
+.talk-add{border:0;border-radius:10px;padding:7px 11px;font-family:inherit;font-size:13px;font-weight:900;background:linear-gradient(135deg,#b699e0,#8660b8);color:#fff;cursor:pointer;white-space:nowrap}
+.talk-chips{display:flex;flex-wrap:wrap;gap:5px}
+.talk-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#f5eefc;border:1px solid #dfd3f2;color:#544369;font-size:13px;font-weight:700}
+.talk-chip button{border:0;background:transparent;color:#9e8cb5;font-size:14px;line-height:1;padding:0 2px;cursor:pointer}
+.talk-chip button:hover{color:#7b58a6}
 @media(max-width:460px){.dlg-form{grid-template-columns:1fr auto}.dlg-form .dlg-name-in{grid-column:1/-1}}
 @media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:14px}.day{padding:10px 9px;gap:6px}.hour input{width:27px;height:27px;border-radius:10px}.checks{gap:4px;max-width:100%}.hour{font-size:11px}.heart-actions{gap:3px}.heart-actions button{width:22px;height:22px;min-width:22px}}
 
@@ -319,38 +325,54 @@ function render(){
     minus.addEventListener('click',()=>{const a=(saved[id]||Array(defaultSlots).fill(false)).slice();if(a.length<=defaultSlots){alert(weekend?'기본 근행 칸은 유지돼요.':'기본 하트 10개는 유지돼요.');return;}const removed=a.pop();if(removed && !confirm('마지막 하트에 기록된 30분도 함께 삭제할까요?')){a.push(removed);return;}saved[id]=a;persist();render();});
     heartActions.append(minus);
 
-    const memoWrap=document.createElement('div');memoWrap.className=past?'memo-comment':'memo-wrap';
-    const memoLabel=document.createElement('div');memoLabel.className='memo-label';memoLabel.textContent='인간혁명';
-    const memoValue=saved['memo_'+id]||'';
-    if(past && memoValue.trim()){
-      const row=document.createElement('div');row.className='memo-row';
-      const bubble=document.createElement('div');bubble.className='memo-bubble';bubble.textContent=memoValue;
-      const actions=document.createElement('div');actions.className='memo-actions';
-      const edit=document.createElement('button');edit.type='button';edit.textContent='✎';edit.title='편집';edit.setAttribute('aria-label','편집');
-      const del=document.createElement('button');del.type='button';del.textContent='×';del.title='삭제';del.setAttribute('aria-label','삭제');
-      edit.addEventListener('click',()=>{
-        memoWrap.className='memo-wrap';memoWrap.innerHTML='';memoWrap.append(memoLabel);
-        const area=document.createElement('textarea');area.className='memo-edit';area.value=saved['memo_'+id]||'';area.placeholder='인간혁명 내용을 작성해 주세요.';
-        const row=document.createElement('div');row.className='memo-actions';
-        const cancel=document.createElement('button');cancel.type='button';cancel.textContent='취소';cancel.onclick=render;
-        const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='저장';save.onclick=()=>{saved['memo_'+id]=area.value.trim();persist();render();};
-        row.append(cancel,save);memoWrap.append(area,row);area.focus();
-      });
-      del.addEventListener('click',()=>{if(confirm('이 날짜의 인간혁명 메모를 삭제할까요?')){delete saved['memo_'+id];persist();render();}});
-      actions.append(edit,del);row.append(bubble,actions);memoWrap.append(memoLabel,row);
-    }else if(!past){
-      const memo=document.createElement('textarea');memo.className='memo';memo.placeholder='오늘의 인간혁명 구절이나 메모를 남겨보세요.';memo.value=memoValue;
-      memo.addEventListener('input',()=>{saved['memo_'+id]=memo.value;persist();});
-      memoLabel.append(memo);memoWrap.append(memoLabel);
-    }
     const talkWrap=document.createElement('div');talkWrap.className='talk-wrap';
-    const talkLabel=document.createElement('span');talkLabel.className='talk-label';talkLabel.textContent='대화한 분';
-    const talkIn=document.createElement('input');talkIn.type='text';talkIn.className='talk-input';talkIn.placeholder='오늘 대화한 분 이름';talkIn.maxLength=40;talkIn.value=saved['talk_'+id]||'';
-    talkIn.addEventListener('input',()=>{saved['talk_'+id]=talkIn.value;persist();});
-    talkWrap.append(talkLabel,talkIn);
+    const talkLabel=document.createElement('div');talkLabel.className='talk-label';talkLabel.textContent='나의 활동';
+    const talkRow=document.createElement('form');talkRow.className='talk-row';
+    const talkIn=document.createElement('input');talkIn.type='text';talkIn.className='talk-input';talkIn.placeholder='오늘 대화한 분 이름';talkIn.maxLength=30;
+    const talkAdd=document.createElement('button');talkAdd.type='submit';talkAdd.className='talk-add';talkAdd.textContent='추가';
+    talkRow.append(talkIn,talkAdd);
+    const chips=document.createElement('div');chips.className='talk-chips';
+    function getDayActs(){
+      if(Array.isArray(saved['acts_'+id])) return saved['acts_'+id];
+      const legacy=(saved['talk_'+id]||'').trim();
+      return legacy?[legacy]:[];
+    }
+    function renderDayActs(){
+      const list=getDayActs();
+      chips.innerHTML='';
+      chips.style.display=list.length?'flex':'none';
+      list.forEach((name,idx)=>{
+        const chip=document.createElement('span');chip.className='talk-chip';
+        const txt=document.createElement('span');txt.textContent=name;
+        const del=document.createElement('button');del.type='button';del.textContent='×';del.title='삭제';del.setAttribute('aria-label','삭제');
+        del.addEventListener('click',()=>{
+          const next=getDayActs().slice();
+          next.splice(idx,1);
+          saved['acts_'+id]=next;
+          delete saved['talk_'+id];
+          persist();
+          renderDayActs();
+        });
+        chip.append(txt,del);
+        chips.append(chip);
+      });
+    }
+    talkRow.addEventListener('submit',e=>{
+      e.preventDefault();
+      const v=talkIn.value.trim();
+      if(!v){talkIn.focus();return;}
+      const next=getDayActs().slice();
+      next.push(v);
+      saved['acts_'+id]=next;
+      delete saved['talk_'+id];
+      persist();
+      talkIn.value='';
+      renderDayActs();
+    });
+    renderDayActs();
+    talkWrap.append(talkLabel,talkRow,chips);
     const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
     checks.append(heartActions);card.append(left,checks,meta,talkWrap);
-    if(!past) card.append(memoWrap); else if(memoValue.trim()) card.append(memoWrap);
     daysEl.append(card);
   });
   update();
