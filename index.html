@@ -47,7 +47,8 @@ body{margin:0;background:radial-gradient(circle at 12% 5%,#fff 0 8%,transparent 
 .heart-actions .minus{background:#f8f5fc;color:#75579c}
 .memo-edit{width:100%;min-height:76px;resize:vertical;border:1px solid #dfd3f2;border-radius:11px;background:#fcfaff;padding:10px;font-family:inherit;font-size:15px;line-height:1.55;color:var(--ink)}
 
-.add-heart{padding:4px 7px;border-radius:8px;font-size:12px;white-space:nowrap}.daymeta{grid-column:1/-1;border-top:1px solid #ebe2f6;padding:10px 2px 2px;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:#6d5f7d;line-height:1.65}.daymeta span{white-space:normal}.daymeta b{color:#7752a3;font-size:16.5px;font-weight:900}.daymeta .carry{color:#5e7d6c}.daymeta .used{color:#6d598a}
+.add-heart{padding:4px 7px;border-radius:8px;font-size:12px;white-space:nowrap}.daymeta{grid-column:1/-1;border-top:1px solid #ebe2f6;padding:10px 2px 2px;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:#6d5f7d;line-height:1.65}.daymeta span{white-space:normal}.daymeta b{color:#7752a3;font-size:16.5px;font-weight:900}.daymeta .carry{color:#5e7d6c}.daymeta .used{color:#6d598a}.daymeta .deficit{color:#c93b6b;font-weight:900;background:#ffeaf1;padding:1px 9px;border-radius:999px}
+.deficit-banner{margin-top:10px;padding:10px 13px;border-radius:12px;background:#fff0f5;border:1.5px solid #f7c3d6;color:#b8325f;font-size:14.5px;font-weight:850;display:none}
 details summary{font-weight:800;cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}.footerline{height:1px;background:var(--line);margin:15px 0}.promise{font-size:16px;font-weight:900;line-height:1.8;color:#77569e}.tiny{font-size:13px;color:var(--muted);line-height:1.7}
 /* 개인대화 한 줄 기원 */
 .dlg-form{display:grid;grid-template-columns:115px 1fr auto;gap:7px;align-items:center}
@@ -165,11 +166,12 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 </section>
 <section class="panel">
   <h2>✿ DAILY CHECK · 평일 5시간 / 주말 아침·저녁 근행</h2>
-  <p class="note" style="margin-top:-4px">평일은 하루 5시간(기본 하트 10개)으로 창제한 시간만큼 체크하고, 주말(토·일)은 아침·저녁 근행을 체크해 주세요. 평일에 5시간을 넘긴 시간은 다음 평일 목표로 자동 이월돼요. +와 − 버튼으로 하트를 추가하거나 줄일 수 있어요.</p>
+  <p class="note" style="margin-top:-4px">평일은 하루 5시간(기본 하트 10개)으로 창제한 시간만큼 체크하고, 주말(토·일)은 아침·저녁 근행을 체크해 주세요. 평일에 5시간을 넘긴 시간은 다음 날로 이월되고, 못 채운 시간은 마이너스(−)로 표시되다가 나중에 채우면 자동으로 사라져요. +와 − 버튼으로 하트를 추가하거나 줄일 수 있어요.</p>
   <div class="toolbar">
     <button class="secondary" id="todayBtn">오늘로 이동</button>
     <button class="secondary" id="allBtn">전체 일정 보기</button>
   </div>
+  <div id="deficitBanner" class="deficit-banner"></div>
   <div id="days" class="days" style="margin-top:12px"></div>
 </section>
 <section class="panel">
@@ -242,29 +244,43 @@ let dateList=[];
 for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)) dateList.push(new Date(d));
 function hoursText(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
 function dailyStats(){
-  let bank=0, totalActual=0, totalCredited=0;
+  let bank=0, totalActual=0, totalCredited=0, todayBank=0;
+  const todayId=iso(new Date());
   const result={};
   dateList.forEach(d=>{
     const id=iso(d), weekend=isWeekend(d), arr=saved[id]||[];
+    const future=id>todayId;
     if(weekend){
       const gongyoArr=saved['gongyo_'+id]||[false,false];
       const gongyoDone=(gongyoArr[0]?1:0)+(gongyoArr[1]?1:0);
       const extraActual=arr.filter(Boolean).length/2;
+      const carryIn=bank;
       bank+=extraActual;
       totalActual+=extraActual;
       totalCredited+=extraActual;
-      result[id]={weekend:true,gongyoDone,actual:extraActual,carryIn:bank,credited:0,carryOut:bank};
+      result[id]={weekend:true,future,gongyoDone,actual:extraActual,carryIn,credited:0,carryOut:bank};
     }else{
       const actual=arr.filter(Boolean).length/2;
       const carryIn=bank;
       const available=carryIn+actual;
-      const credited=Math.min(DAILY_GOAL,available);
-      bank=Math.max(0,available-DAILY_GOAL);
+      const credited=Math.max(0,Math.min(DAILY_GOAL,available));
+      if(!future){
+        bank=available-DAILY_GOAL;
+      }else{
+        if(available>=DAILY_GOAL){
+          bank=available-DAILY_GOAL;
+        }else if(carryIn<0){
+          bank=carryIn+actual;
+        }else{
+          bank=0;
+        }
+      }
       totalActual+=actual; totalCredited+=credited;
-      result[id]={weekend:false,actual,carryIn,credited,carryOut:bank};
+      result[id]={weekend:false,future,actual,carryIn,credited,carryOut:bank};
     }
+    if(id<=todayId) todayBank=bank;
   });
-  return {result,totalActual,totalCredited,bank};
+  return {result,totalActual,totalCredited,bank,todayBank};
 }
 function render(){
   daysEl.innerHTML='';
@@ -385,15 +401,37 @@ function update(){
     return fill;
   });
   document.querySelectorAll('.letter').forEach((el,i)=>{el.classList.toggle('done',groups[i]>=LETTER_GOAL);el.querySelector('em').innerHTML=`<span>${hoursText(groups[i])} / ${LETTER_GOAL}시간</span><small>실제 창제시간</small>`;});
+  const banner=document.getElementById('deficitBanner');
+  if(banner){
+    if(s.todayBank<0){
+      banner.style.display='block';
+      banner.textContent=`오늘까지 누적 부족 ${hoursText(s.todayBank)}시간 · 채우면 자동으로 사라져요`;
+    }else{
+      banner.style.display='none';
+      banner.textContent='';
+    }
+  }
   dateList.forEach(d=>{
     const id=iso(d),v=s.result[id],meta=document.getElementById('meta-'+id);
     if(!meta)return;
     if(v.weekend){
       const extraText=v.actual>0?`<span>추가 창제 <b>${hoursText(v.actual)}시간</b></span>`:'';
-      meta.innerHTML=`<span>주말 목표 <b>아침·저녁 근행 (${v.gongyoDone}/2)</b></span>${extraText}<span class="carry">다음 평일 이월 +${hoursText(v.carryOut)}시간</span>`;
+      const balText=v.carryOut<0
+        ?`<span class="deficit">남은 부족 ${hoursText(v.carryOut)}시간</span>`
+        :`<span class="carry">다음 평일 이월 +${hoursText(v.carryOut)}시간</span>`;
+      meta.innerHTML=`<span>주말 목표 <b>아침·저녁 근행 (${v.gongyoDone}/2)</b></span>${extraText}${balText}`;
     }else{
-      const carryUsed=Math.min(v.actual===0?v.carryIn:Math.max(0,DAILY_GOAL-v.actual),v.carryIn);
-      meta.innerHTML=`<span>실제 창제 <b>${hoursText(v.actual)}시간</b></span><span>목표 인정 <b>${hoursText(v.credited)} / ${DAILY_GOAL}시간</b></span><span class="used">이월 사용 ${hoursText(carryUsed)}시간</span><span class="carry">다음 날 이월 +${hoursText(v.carryOut)}시간</span>`;
+      const carryUsed=v.carryIn>0?Math.min(v.actual===0?v.carryIn:Math.max(0,DAILY_GOAL-v.actual),v.carryIn):0;
+      const inText=v.carryIn<0
+        ?`<span class="deficit">이전 부족 ${hoursText(v.carryIn)}시간</span>`
+        :`<span class="used">이월 사용 ${hoursText(carryUsed)}시간</span>`;
+      let outText='';
+      if(v.carryOut<0){
+        outText=`<span class="deficit">부족 ${hoursText(v.carryOut)}시간</span>`;
+      }else if(v.carryOut>0||!v.future){
+        outText=`<span class="carry">다음 날 이월 +${hoursText(Math.max(0,v.carryOut))}시간</span>`;
+      }
+      meta.innerHTML=`<span>실제 창제 <b>${hoursText(v.actual)}시간</b></span><span>목표 인정 <b>${hoursText(v.credited)} / ${DAILY_GOAL}시간</b></span>${inText}${outText}`;
     }
   });
   if(typeof applyDayVisibility==='function') applyDayVisibility();
