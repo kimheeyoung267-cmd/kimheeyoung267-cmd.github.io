@@ -310,8 +310,6 @@ function render(){
     const slotCount=Math.max(defaultSlots,values.length);
     for(let h=0;h<slotCount;h++){
       const checked=!!values[h];
-      // 지난 날짜에는 체크되지 않은 빈 하트는 표시하지 않습니다.
-      if(past && !checked) continue;
       const label=document.createElement('label'); label.className='hour';
       const input=document.createElement('input'); input.type='checkbox'; input.checked=checked; input.setAttribute('aria-label',`${fmt(d)} ${h+1}번째 30분`);
       input.addEventListener('change',()=>{
@@ -416,19 +414,20 @@ function update(){
     if(!meta)return;
     if(v.weekend){
       const extraText=v.actual>0?`<span>추가 창제 <b>${hoursText(v.actual)}시간</b></span>`:'';
-      const balText=v.carryOut<0
-        ?`<span class="deficit">남은 부족 ${hoursText(v.carryOut)}시간</span>`
-        :`<span class="carry">다음 평일 이월 +${hoursText(v.carryOut)}시간</span>`;
+      let balText='';
+      if(!v.future && v.carryOut<0){
+        balText=`<span class="deficit">부족 ${hoursText(v.carryOut)}시간</span>`;
+      }else if(!v.future || v.carryOut>0){
+        balText=`<span class="carry">다음 평일 이월 +${hoursText(Math.max(0,v.carryOut))}시간</span>`;
+      }
       meta.innerHTML=`<span>주말 목표 <b>아침·저녁 근행 (${v.gongyoDone}/2)</b></span>${extraText}${balText}`;
     }else{
       const carryUsed=v.carryIn>0?Math.min(v.actual===0?v.carryIn:Math.max(0,DAILY_GOAL-v.actual),v.carryIn):0;
-      const inText=v.carryIn<0
-        ?`<span class="deficit">이전 부족 ${hoursText(v.carryIn)}시간</span>`
-        :`<span class="used">이월 사용 ${hoursText(carryUsed)}시간</span>`;
+      const inText=carryUsed>0?`<span class="used">이월 사용 ${hoursText(carryUsed)}시간</span>`:'';
       let outText='';
-      if(v.carryOut<0){
+      if(!v.future && v.carryOut<0){
         outText=`<span class="deficit">부족 ${hoursText(v.carryOut)}시간</span>`;
-      }else if(v.carryOut>0||!v.future){
+      }else if(!v.future || v.carryOut>0){
         outText=`<span class="carry">다음 날 이월 +${hoursText(Math.max(0,v.carryOut))}시간</span>`;
       }
       meta.innerHTML=`<span>실제 창제 <b>${hoursText(v.actual)}시간</b></span><span>목표 인정 <b>${hoursText(v.credited)} / ${DAILY_GOAL}시간</b></span>${inText}${outText}`;
