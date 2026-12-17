@@ -172,15 +172,6 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
   </div>
   <div id="days" class="days" style="margin-top:12px"></div>
 </section>
-<section class="panel" id="dialoguePanel">
-  <h2 style="margin:0 0 10px">♡ MY DIALOGUE · 개인대화 ♡</h2>
-  <form class="dlg-form" id="dlgForm">
-    <input type="text" id="dlgName" class="dlg-input dlg-name-in" placeholder="이름 (예: 김OO)" maxlength="20">
-    <input type="text" id="dlgPray" class="dlg-input" placeholder="기원해 줄 한 줄" maxlength="80">
-    <button type="submit" class="dlg-add">추가</button>
-  </form>
-  <div class="dlg-list" id="dlgList"></div>
-</section>
 <section class="panel">
   <h2>♡ THE PROMISE ♡</h2>
   <p style="margin:0;font-weight:800;line-height:1.8">평일 기본 목표 5시간 · 주말 아침·저녁 근행 · 전체 목표 300시간 (기존 70시간 달성 포함)<br>평일에 더 창제한 시간은 다음 날의 나에게 선물처럼 이월됩니다.</p>
@@ -420,64 +411,6 @@ function applyDayVisibility(){
   if(allBtn) allBtn.textContent=expanded?'최근 7일만 보기':'전체 일정 보기';
 }
 render();
-(function(){
-  const form=document.getElementById('dlgForm');
-  const nameIn=document.getElementById('dlgName');
-  const prayIn=document.getElementById('dlgPray');
-  const listEl=document.getElementById('dlgList');
-  function renderDialogues(){
-    const items=Array.isArray(saved.dialogues)?saved.dialogues:[];
-    listEl.innerHTML='';
-    if(!items.length){
-      const empty=document.createElement('div');
-      empty.className='dlg-empty';
-      empty.textContent='대화한 분 이름과 기원해 줄 한 줄을 적어 보세요.';
-      listEl.append(empty);
-      return;
-    }
-    items.forEach((item,idx)=>{
-      const row=document.createElement('div');
-      row.className='dlg-item';
-      if(item.name){
-        const n=document.createElement('span');
-        n.className='dlg-name';
-        n.textContent=item.name;
-        row.append(n);
-      }
-      const p=document.createElement('span');
-      p.className='dlg-pray';
-      p.textContent=(item.name&&item.pray?'· ':'')+(item.pray||'');
-      row.append(p);
-      const del=document.createElement('button');
-      del.type='button';
-      del.className='dlg-del';
-      del.textContent='×';
-      del.title='삭제';
-      del.setAttribute('aria-label','삭제');
-      del.addEventListener('click',()=>{
-        if(!confirm('이 개인대화 기록을 삭제할까요?')) return;
-        saved.dialogues.splice(idx,1);
-        persist();
-        renderDialogues();
-      });
-      row.append(del);
-      listEl.append(row);
-    });
-  }
-  form.addEventListener('submit',e=>{
-    e.preventDefault();
-    const name=nameIn.value.trim();
-    const pray=prayIn.value.trim();
-    if(!name&&!pray){nameIn.focus();return;}
-    if(!Array.isArray(saved.dialogues)) saved.dialogues=[];
-    saved.dialogues.unshift({id:Date.now(),name,pray});
-    persist();
-    nameIn.value='';
-    prayIn.value='';
-    renderDialogues();
-  });
-  renderDialogues();
-})();
 document.getElementById('todayBtn').onclick=()=>{const el=document.getElementById('day-'+iso(new Date()));if(el){if(el.style.display==='none'){expanded=true;applyDayVisibility();}el.scrollIntoView({behavior:'smooth',block:'center'});}else{alert('오늘은 도전 기간이 아닙니다.');}};
 document.getElementById('allBtn').onclick=()=>{expanded=!expanded;applyDayVisibility();};
 applyDayVisibility();
