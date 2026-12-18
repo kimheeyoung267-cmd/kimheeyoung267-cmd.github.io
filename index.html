@@ -49,6 +49,15 @@ body{margin:0;background:radial-gradient(circle at 12% 5%,#fff 0 8%,transparent 
 
 .add-heart{padding:4px 7px;border-radius:8px;font-size:12px;white-space:nowrap}.daymeta{grid-column:1/-1;border-top:1px solid #ebe2f6;padding:10px 2px 2px;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:#6d5f7d;line-height:1.65}.daymeta span{white-space:normal}.daymeta b{color:#7752a3;font-size:16.5px;font-weight:900}.daymeta .carry{color:#5e7d6c}.daymeta .used{color:#6d598a}.daymeta .deficit{color:#c93b6b;font-weight:900;background:#ffeaf1;padding:1px 9px;border-radius:999px}
 .deficit-banner{margin-top:10px;padding:10px 13px;border-radius:12px;background:#fff0f5;border:1.5px solid #f7c3d6;color:#b8325f;font-size:14.5px;font-weight:850;display:none}
+/* 창제 스톱워치 */
+.sw-panel{text-align:center;background:linear-gradient(160deg,#fdfcff 0%,#f5eefc 100%)}
+.sw-display{font-size:clamp(38px,11vw,50px);font-weight:950;letter-spacing:.04em;color:#5a3e85;line-height:1.1;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.sw-sub{font-size:13.5px;color:var(--muted);font-weight:800;min-height:20px}
+.sw-track{height:8px;background:#ebe2f7;border-radius:99px;overflow:hidden;margin:10px auto 12px;max-width:340px}
+.sw-bar{height:100%;width:0;background:linear-gradient(90deg,#c5a9eb,#8660b8);border-radius:99px;transition:width .35s linear}
+.sw-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sw-btns button{min-width:116px;padding:11px 18px;font-size:15.5px;font-family:inherit}
+.sw-note{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.55}
 details summary{font-weight:800;cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}.footerline{height:1px;background:var(--line);margin:15px 0}.promise{font-size:16px;font-weight:900;line-height:1.8;color:#77569e}.tiny{font-size:13px;color:var(--muted);line-height:1.7}
 /* 개인대화 한 줄 기원 */
 .dlg-form{display:grid;grid-template-columns:115px 1fr auto;gap:7px;align-items:center}
@@ -137,6 +146,17 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
   <button type="button" class="app-tab" data-tab="study">📖 연찬표 (30권 하)</button>
 </nav>
 <div id="tab-chant" class="tab-panel active">
+<section class="panel sw-panel" id="swPanel" style="margin-top:0;margin-bottom:12px">
+  <h2 style="margin:0 0 6px">⏱️ 창제 스톱워치 · 30분 자동 체크</h2>
+  <div class="sw-display" id="swDisplay">00:00:00</div>
+  <div class="sw-sub" id="swSub">시작을 누르면 30분마다 오늘 하트가 자동으로 채워져요</div>
+  <div class="sw-track"><div class="sw-bar" id="swBar"></div></div>
+  <div class="sw-btns">
+    <button type="button" class="primary" id="swToggleBtn">▶ 시작</button>
+    <button type="button" class="secondary" id="swResetBtn">↺ 초기화</button>
+  </div>
+  <p class="sw-note">화면을 꺼 두어도 시간이 이어져요 · 초기화해도 이미 체크된 하트는 그대로 남아요</p>
+</section>
 <header class="hero">
   <div class="kicker">2027 · 창립 100주년을 향한 도전</div>
   <h1><span>용약</span> · 전진</h1>
@@ -453,6 +473,121 @@ document.getElementById('allBtn').onclick=()=>{expanded=!expanded;applyDayVisibi
 applyDayVisibility();
 setTimeout(()=>{const el=document.getElementById('day-'+iso(new Date()));if(el&&document.getElementById('tab-chant').classList.contains('active'))el.scrollIntoView({behavior:'auto',block:'center'});},80);
 document.getElementById('reset').onclick=()=>{if(confirm('저장된 체크 기록과 오늘의 결의 메모를 모두 지울까요? (기원문과 기존 70시간은 유지됩니다)')){saved={prayer:saved.prayer||''};persist();render();}};
+
+// 창제 스톱워치 (30분마다 오늘 하트 자동 체크, 화면 꺼짐/백그라운드 대응)
+(function initStopwatch(){
+  const SW_KEY='chant_stopwatch_v1';
+  const SLOT_MS=30*60*1000;
+  let sw={running:false,startedAt:0,accumulatedMs:0,checkedCount:0};
+  try{
+    const raw=localStorage.getItem(SW_KEY);
+    if(raw){
+      const p=JSON.parse(raw);
+      if(p&&typeof p==='object'){
+        sw={
+          running:!!p.running,
+          startedAt:Number(p.startedAt)||0,
+          accumulatedMs:Number(p.accumulatedMs)||0,
+          checkedCount:Number(p.checkedCount)||0
+        };
+      }
+    }
+  }catch(e){}
+  const dispEl=document.getElementById('swDisplay');
+  const subEl=document.getElementById('swSub');
+  const barEl=document.getElementById('swBar');
+  const toggleBtn=document.getElementById('swToggleBtn');
+  const resetBtn=document.getElementById('swResetBtn');
+  let timer=null;
+
+  function saveSw(){try{localStorage.setItem(SW_KEY,JSON.stringify(sw));}catch(e){}}
+  function getElapsedMs(){
+    return sw.accumulatedMs+(sw.running&&sw.startedAt?Math.max(0,Date.now()-sw.startedAt):0);
+  }
+  function fmtTime(ms){
+    const sec=Math.floor(ms/1000);
+    const h=Math.floor(sec/3600);
+    const m=Math.floor((sec%3600)/60);
+    const s=sec%60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  function applyAutoCheck(elapsedMs){
+    const earned=Math.floor(elapsedMs/SLOT_MS);
+    if(earned<=sw.checkedCount) return false;
+    const todayId=iso(new Date());
+    const idx=dateList.findIndex(d=>iso(d)===todayId);
+    if(idx<0){sw.checkedCount=earned;saveSw();return false;}
+    const weekend=isWeekend(dateList[idx]);
+    const defaultSlots=weekend?0:DEFAULT_SLOTS;
+    const arr=(saved[todayId]||Array(defaultSlots).fill(false)).slice();
+    let added=0;
+    while(sw.checkedCount<earned){
+      const emptyIdx=arr.findIndex(v=>!v);
+      if(emptyIdx>=0){
+        arr[emptyIdx]=true;
+      }else if(arr.length<40){
+        arr.push(true);
+      }
+      sw.checkedCount+=1;
+      added+=1;
+    }
+    saved[todayId]=arr;
+    persist();
+    saveSw();
+    render();
+    return added>0;
+  }
+  function updateUI(){
+    const elapsed=getElapsedMs();
+    applyAutoCheck(elapsed);
+    dispEl.textContent=fmtTime(elapsed);
+    const inSlot=elapsed%SLOT_MS;
+    const remainSec=Math.ceil((SLOT_MS-inSlot)/1000);
+    const rm=Math.floor(remainSec/60);
+    const rs=remainSec%60;
+    barEl.style.width=(inSlot/SLOT_MS*100).toFixed(1)+'%';
+    if(sw.running){
+      toggleBtn.textContent='⏸ 일시정지';
+      subEl.textContent=sw.checkedCount>0
+        ? `오늘 하트 ${sw.checkedCount}칸 자동 체크됨 · 다음 하트까지 ${rm}분 ${String(rs).padStart(2,'0')}초`
+        : `다음 하트 자동 체크까지 ${rm}분 ${String(rs).padStart(2,'0')}초`;
+    }else{
+      toggleBtn.textContent=elapsed>0?'▶ 이어서 하기':'▶ 시작';
+      if(elapsed>0){
+        subEl.textContent=sw.checkedCount>0
+          ? `일시정지 중 · 오늘 하트 ${sw.checkedCount}칸 자동 체크 완료`
+          : `일시정지 중 · 다음 하트까지 ${rm}분 ${String(rs).padStart(2,'0')}초`;
+      }else{
+        subEl.textContent='시작을 누르면 30분마다 오늘 하트가 자동으로 채워져요';
+      }
+    }
+  }
+  toggleBtn.addEventListener('click',()=>{
+    if(sw.running){
+      sw.accumulatedMs=getElapsedMs();
+      sw.running=false;
+      sw.startedAt=0;
+      if(timer){clearInterval(timer);timer=null;}
+    }else{
+      sw.startedAt=Date.now();
+      sw.running=true;
+      if(!timer) timer=setInterval(updateUI,1000);
+    }
+    saveSw();
+    updateUI();
+  });
+  resetBtn.addEventListener('click',()=>{
+    if(getElapsedMs()===0&&!sw.running) return;
+    if(sw.running&&!confirm('스톱워치를 초기화할까요? (이미 체크된 하트는 그대로 남아요)')) return;
+    sw={running:false,startedAt:0,accumulatedMs:0,checkedCount:0};
+    if(timer){clearInterval(timer);timer=null;}
+    saveSw();
+    updateUI();
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) updateUI();});
+  if(sw.running) timer=setInterval(updateUI,1000);
+  updateUI();
+})();
 
 // 상단 탭 전환
 (function initTabs(){
