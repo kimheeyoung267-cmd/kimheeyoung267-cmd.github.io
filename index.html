@@ -71,16 +71,6 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .dlg-del{border:0;background:transparent;color:#9e8cb5;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
 .dlg-del:hover{background:#efe7fa;color:#7b58a6}
 .dlg-empty{font-size:14px;color:var(--muted);text-align:center;padding:8px 0 2px}
-.talk-wrap{grid-column:1/-1;margin-top:2px;display:grid;gap:6px;padding-top:8px;border-top:1px dashed #ece2f7}
-.talk-row{display:flex;align-items:center;gap:6px}
-.talk-label{font-size:12px;font-weight:900;color:var(--pink-dark);white-space:nowrap}
-.talk-input{flex:1;min-width:0;border:1px solid #dfd3f2;border-radius:10px;background:#fcfaff;padding:7px 10px;font-family:inherit;font-size:14px;color:var(--ink);outline:none}
-.talk-input:focus{border-color:#9e7ec9;background:#fff}
-.talk-add{border:0;border-radius:10px;padding:7px 11px;font-family:inherit;font-size:13px;font-weight:900;background:linear-gradient(135deg,#b699e0,#8660b8);color:#fff;cursor:pointer;white-space:nowrap}
-.talk-chips{display:flex;flex-wrap:wrap;gap:5px}
-.talk-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#f5eefc;border:1px solid #dfd3f2;color:#544369;font-size:13px;font-weight:700}
-.talk-chip button{border:0;background:transparent;color:#9e8cb5;font-size:14px;line-height:1;padding:0 2px;cursor:pointer}
-.talk-chip button:hover{color:#7b58a6}
 /* ⏰ 시간 계획 (리스트형) */
 .plan-wrap{grid-column:1/-1;margin-top:2px;padding-top:9px;border-top:1px dashed #ece2f7;display:grid;gap:7px}
 .plan-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
@@ -392,53 +382,6 @@ function render(){
     minus.addEventListener('click',()=>{const a=(saved[id]||Array(defaultSlots).fill(false)).slice();if(a.length<=defaultSlots){alert(weekend?'기본 근행 칸은 유지돼요.':'기본 하트 10개는 유지돼요.');return;}const removed=a.pop();if(removed && !confirm('마지막 하트에 기록된 30분도 함께 삭제할까요?')){a.push(removed);return;}saved[id]=a;persist();render();});
     heartActions.append(minus);
 
-    const talkWrap=document.createElement('div');talkWrap.className='talk-wrap';
-    const talkLabel=document.createElement('div');talkLabel.className='talk-label';talkLabel.textContent='나의 활동';
-    const talkRow=document.createElement('form');talkRow.className='talk-row';
-    const talkIn=document.createElement('input');talkIn.type='text';talkIn.className='talk-input';talkIn.placeholder='오늘 대화한 분 이름';talkIn.maxLength=30;
-    const talkAdd=document.createElement('button');talkAdd.type='submit';talkAdd.className='talk-add';talkAdd.textContent='추가';
-    talkRow.append(talkIn,talkAdd);
-    const chips=document.createElement('div');chips.className='talk-chips';
-    function getDayActs(){
-      if(Array.isArray(saved['acts_'+id])) return saved['acts_'+id];
-      const legacy=(saved['talk_'+id]||'').trim();
-      return legacy?[legacy]:[];
-    }
-    function renderDayActs(){
-      const list=getDayActs();
-      chips.innerHTML='';
-      chips.style.display=list.length?'flex':'none';
-      list.forEach((name,idx)=>{
-        const chip=document.createElement('span');chip.className='talk-chip';
-        const txt=document.createElement('span');txt.textContent=name;
-        const del=document.createElement('button');del.type='button';del.textContent='×';del.title='삭제';del.setAttribute('aria-label','삭제');
-        del.addEventListener('click',()=>{
-          const next=getDayActs().slice();
-          next.splice(idx,1);
-          saved['acts_'+id]=next;
-          delete saved['talk_'+id];
-          persist();
-          renderDayActs();
-        });
-        chip.append(txt,del);
-        chips.append(chip);
-      });
-    }
-    talkRow.addEventListener('submit',e=>{
-      e.preventDefault();
-      const v=talkIn.value.trim();
-      if(!v){talkIn.focus();return;}
-      const next=getDayActs().slice();
-      next.push(v);
-      saved['acts_'+id]=next;
-      delete saved['talk_'+id];
-      persist();
-      talkIn.value='';
-      renderDayActs();
-    });
-    renderDayActs();
-    talkWrap.append(talkLabel,talkRow,chips);
-
     // ⏰ 시간 계획 (리스트형 · plan_<날짜>에 [{id,label,mins,done}] JSON 배열로 자동 저장)
     const planWrap=document.createElement('div');planWrap.className='plan-wrap';
     const planHead=document.createElement('div');planHead.className='plan-head';
@@ -678,7 +621,7 @@ function render(){
     renderPlanList();
 
     const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
-    checks.append(heartActions);card.append(left,checks,meta,planWrap,talkWrap);
+    checks.append(heartActions);card.append(left,checks,meta,planWrap);
     daysEl.append(card);
   });
   update();
