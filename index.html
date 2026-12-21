@@ -104,6 +104,14 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .plan-item.done .plan-mins{color:#9b8db0;background:#f7f3fc;border-color:#e9e0f5}
 .plan-del{flex:0 0 auto;border:0;background:transparent;color:#9e8cb5;font-family:inherit;font-size:19px;font-weight:800;line-height:1;width:26px;height:26px;padding:0;border-radius:8px;cursor:pointer}
 .plan-del:hover{background:#efe7fa;color:#7b58a6}
+.plan-edit{flex:0 0 auto;border:1px solid #d9c6f0;background:#f6f0fd;color:#6f4f96;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1;min-height:30px;padding:6px 8px;border-radius:9px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.plan-edit:active{transform:scale(.96);background:#ece2fa}
+.plan-item.editing{display:block;padding:10px;background:#fbf8ff;border-color:#c9b3ea}
+.plan-edit-form{display:grid;gap:6px}
+.plan-edit-btns{display:flex;gap:6px;justify-content:flex-end}
+.plan-save{border:0;border-radius:10px;padding:8px 16px;font-family:inherit;font-size:14px;font-weight:900;background:linear-gradient(135deg,#b699e0,#8660b8);color:#fff;cursor:pointer;box-shadow:0 3px 9px #8a65be33;-webkit-tap-highlight-color:transparent}
+.plan-cancel{border:1px solid #dfd3f2;border-radius:10px;padding:8px 12px;font-family:inherit;font-size:14px;font-weight:850;background:#f4eefb;color:#684d8c;cursor:pointer}
+.plan-save:active,.plan-cancel:active{transform:scale(.96)}
 .plan-form{display:grid;gap:6px}
 .plan-time-row{display:flex;align-items:center;gap:6px}
 .plan-tilde{flex:0 0 auto;color:#8a75a3;font-weight:900;font-size:15px}
@@ -116,7 +124,7 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .plan-add{border:0;border-radius:10px;padding:9px 14px;font-family:inherit;font-size:14.5px;font-weight:900;line-height:1.2;background:linear-gradient(135deg,#b699e0,#8660b8);color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 3px 9px #8a65be33;-webkit-tap-highlight-color:transparent}
 .plan-add:active{transform:scale(.96)}
 @media(max-width:460px){.dlg-form{grid-template-columns:1fr auto}.dlg-form .dlg-name-in{grid-column:1/-1}}
-@media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:14px}.day{padding:10px 9px;gap:6px}.plan-copy{padding:4px 8px;font-size:12px}.plan-badge{padding:4px 8px;font-size:12px}.plan-item{padding:7px 8px;gap:6px}.plan-select{font-size:13.5px;padding:8px 4px}.plan-memo{font-size:13.5px;padding:8px 8px}.plan-memo::placeholder{font-size:12px}.plan-add{padding:9px 12px;font-size:14px}.hour input{width:27px;height:27px;border-radius:10px}.checks{gap:4px;max-width:100%}.hour{font-size:11px}.heart-actions{gap:3px}.heart-actions button{width:22px;height:22px;min-width:22px}}
+@media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:14px}.day{padding:10px 9px;gap:6px}.plan-copy{padding:4px 8px;font-size:12px}.plan-badge{padding:4px 8px;font-size:12px}.plan-item{padding:7px 8px;gap:6px}.plan-select{font-size:13.5px;padding:8px 4px}.plan-memo{font-size:13.5px;padding:8px 8px}.plan-memo::placeholder{font-size:12px}.plan-add{padding:9px 12px;font-size:14px}.plan-edit{padding:6px 6px;font-size:11.5px}.hour input{width:27px;height:27px;border-radius:10px}.checks{gap:4px;max-width:100%}.hour{font-size:11px}.heart-actions{gap:3px}.heart-actions button{width:22px;height:22px;min-width:22px}}
 
 /* 통합 앱 상단 탭 */
 .app-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:rgba(255,255,255,.85);padding:6px;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -466,6 +474,38 @@ function render(){
       return r+'분';
     }
     function planNewId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+    // v22: 라벨("06:00~07:30 아침") 파싱·시간순 정렬·인라인 수정
+    function parsePlanLabel(text){
+      const s=String(text||'').trim();
+      const t=(h,m)=>String(Number(h)).padStart(2,'0')+':'+m;
+      let m=/^(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})(?:\s+([\s\S]*))?$/.exec(s);
+      if(m)return {start:t(m[1],m[2]),end:t(m[3],m[4]),memo:(m[5]||'').trim()};
+      m=/^(\d{1,2}):(\d{2})\s*~(?:\s+([\s\S]*))?$/.exec(s);
+      if(m)return {start:t(m[1],m[2]),end:'',memo:(m[3]||'').trim()};
+      m=/^~\s*(\d{1,2}):(\d{2})(?:\s+([\s\S]*))?$/.exec(s);
+      if(m)return {start:'',end:t(m[1],m[2]),memo:(m[3]||'').trim()};
+      return {start:'',end:'',memo:s};
+    }
+    function planStartMins(label){
+      const p=parsePlanLabel(label);
+      return planTimeToMins(p.start);
+    }
+    function sortPlanList(arr){
+      return arr.map((v,i)=>({v,i})).sort((a,b)=>{
+        const ka=planStartMins(a.v.label),kb=planStartMins(b.v.label);
+        const va=ka===null?Infinity:ka,vb=kb===null?Infinity:kb;
+        if(va!==vb)return va-vb;
+        return a.i-b.i;
+      }).map(o=>o.v);
+    }
+    function setSelValue(sel,val){
+      if(!val){sel.value='';return;}
+      if(!Array.from(sel.options).some(o=>o.value===val)){
+        const opt=document.createElement('option');opt.value=val;opt.textContent=val;sel.append(opt);
+      }
+      sel.value=val;
+    }
+    let editingId=null;
     let planMsgTimer=null;
     function planSay(msg){
       if(planMsgTimer){clearTimeout(planMsgTimer);planMsgTimer=null;}
@@ -485,6 +525,52 @@ function render(){
       planList.innerHTML='';
       planList.style.display=list.length?'grid':'none';
       list.forEach(item=>{
+        if(item.id===editingId){
+          const eRow=document.createElement('div');eRow.className='plan-item editing';
+          const eForm=document.createElement('form');eForm.className='plan-edit-form';
+          const parsed=parsePlanLabel(item.label);
+          const eTime=document.createElement('div');eTime.className='plan-time-row';
+          const eStart=document.createElement('select');eStart.className='plan-select';eStart.setAttribute('aria-label',`${fmt(d)} 수정 시작 시간`);
+          const eEnd=document.createElement('select');eEnd.className='plan-select';eEnd.setAttribute('aria-label',`${fmt(d)} 수정 끝 시간`);
+          fillTimeOptions(eStart,5*60,23*60+30);
+          fillTimeOptions(eEnd,5*60+30,24*60);
+          setSelValue(eStart,parsed.start);
+          setSelValue(eEnd,parsed.end);
+          const eTilde=document.createElement('span');eTilde.className='plan-tilde';eTilde.textContent='~';
+          eTime.append(eStart,eTilde,eEnd);
+          const eMemoRow=document.createElement('div');eMemoRow.className='plan-memo-row';
+          const eMemo=document.createElement('input');eMemo.type='text';eMemo.className='plan-memo';eMemo.maxLength=40;eMemo.placeholder='메모 (예: 점심 후)';eMemo.value=parsed.memo;eMemo.setAttribute('aria-label',`${fmt(d)} 수정 메모`);
+          eMemoRow.append(eMemo);
+          const eBtns=document.createElement('div');eBtns.className='plan-edit-btns';
+          const saveBtn=document.createElement('button');saveBtn.type='submit';saveBtn.className='plan-save';saveBtn.textContent='저장';
+          const cancelBtn=document.createElement('button');cancelBtn.type='button';cancelBtn.className='plan-cancel';cancelBtn.textContent='취소';
+          eBtns.append(cancelBtn,saveBtn);
+          eForm.append(eTime,eMemoRow,eBtns);
+          cancelBtn.addEventListener('click',()=>{editingId=null;renderPlanList();});
+          eForm.addEventListener('submit',e=>{
+            e.preventDefault();
+            const s=planTimeToMins(eStart.value),en=planTimeToMins(eEnd.value),memo=eMemo.value.trim();
+            if(s===null&&en===null&&!memo){planSay('시간이나 메모를 입력해 주세요');return;}
+            if(s!==null&&en!==null&&en<=s){planSay('끝 시간이 시작 시간보다 늦어야 해요');return;}
+            let timeText='',mins=0;
+            if(s!==null&&en!==null){timeText=eStart.value+'~'+eEnd.value;mins=en-s;}
+            else if(s!==null){timeText=eStart.value+'~';}
+            else if(en!==null){timeText='~'+eEnd.value;}
+            const label=[timeText,memo].filter(Boolean).join(' ');
+            if(!label){planSay('시간이나 메모를 입력해 주세요');return;}
+            const next=readPlan();
+            const t=next.find(v=>v.id===item.id);
+            if(!t){editingId=null;renderPlanList();return;}
+            t.label=label;t.mins=mins;
+            writePlan(sortPlanList(next));
+            editingId=null;
+            renderPlanList();
+            planSay('수정했어요');
+          });
+          eRow.append(eForm);
+          planList.append(eRow);
+          return;
+        }
         const row=document.createElement('div');row.className='plan-item'+(item.done?' done':'');
         const chk=document.createElement('button');chk.type='button';chk.className='plan-chk';
         chk.setAttribute('role','checkbox');chk.setAttribute('aria-checked',item.done?'true':'false');
@@ -512,7 +598,9 @@ function render(){
           if(!next.length)planList.style.display='none';
           refreshPlanBadge();
         });
-        row.append(chk,body,del);
+        const edit=document.createElement('button');edit.type='button';edit.className='plan-edit';edit.textContent='수정';edit.title='수정';edit.setAttribute('aria-label',`${fmt(d)} ${item.label} 수정`);
+        edit.addEventListener('click',()=>{editingId=item.id;renderPlanList();});
+        row.append(chk,body,edit,del);
         planList.append(row);
       });
       refreshPlanBadge();
@@ -555,7 +643,7 @@ function render(){
       if(!label)return;
       const next=readPlan();
       next.push({id:planNewId(),label,mins,done:false});
-      writePlan(next);
+      writePlan(sortPlanList(next));
       startSel.value='';endSel.value='';planMemo.value='';
       planSay('');
       renderPlanList();
@@ -581,7 +669,7 @@ function render(){
         added++;
       });
       if(!added){planSay('어제 계획이 이미 다 있어요');return;}
-      writePlan(next);
+      writePlan(sortPlanList(next));
       renderPlanList();
       planSay('어제 계획 '+added+'개를 복사했어요');
     });
