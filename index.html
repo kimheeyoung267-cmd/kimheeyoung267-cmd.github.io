@@ -533,7 +533,8 @@ function render(){
         const body=document.createElement('div');body.className='plan-text';
         const main=document.createElement('span');main.className='plan-main';main.textContent=item.label;
         body.append(main);
-        if(item.mins>0){const mb=document.createElement('span');mb.className='plan-mins';mb.textContent=planMinsText(item.mins);body.append(mb);}
+        // v26: '창제'가 들어간 줄에만 개별 시간 뱃지 표시
+        if(/창제/.test(item.label)&&item.mins>0){const mb=document.createElement('span');mb.className='plan-mins';mb.textContent=planMinsText(item.mins);body.append(mb);}
         const del=document.createElement('button');del.type='button';del.className='plan-del';del.textContent='×';del.title='삭제';del.setAttribute('aria-label',`${fmt(d)} ${item.label} 삭제`);
         del.addEventListener('click',()=>{
           const next=readPlan().filter(v=>v.id!==item.id);
