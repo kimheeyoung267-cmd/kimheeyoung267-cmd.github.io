@@ -81,8 +81,18 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .talk-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#f5eefc;border:1px solid #dfd3f2;color:#544369;font-size:13px;font-weight:700}
 .talk-chip button{border:0;background:transparent;color:#9e8cb5;font-size:14px;line-height:1;padding:0 2px;cursor:pointer}
 .talk-chip button:hover{color:#7b58a6}
+/* ⏰ 시간 계획 */
+.plan-wrap{grid-column:1/-1;margin-top:2px;padding-top:9px;border-top:1px dashed #ece2f7;display:grid;gap:7px}
+.plan-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plan-label{font-size:14.5px;font-weight:900;color:var(--pink-dark);white-space:nowrap}
+.plan-badge{font-size:12.5px;font-weight:850;color:var(--muted);background:#f4effa;border:1px solid #e4daf3;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.plan-badge.on{background:linear-gradient(135deg,#b699e0,#8660b8);border-color:#8a65be;color:#fff;box-shadow:0 3px 9px #8a65be44}
+.plan-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.plan-btn{border:1.5px solid #dfd3f0;border-radius:12px;background:#faf7fd;color:#6b4f91;padding:0;height:38px;min-height:38px;font-family:inherit;font-size:15px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.plan-btn.on{background:linear-gradient(145deg,#bda1e6,#8a65be);border-color:#8a65be;color:#fff;box-shadow:0 3px 9px #8a65be55}
+.plan-btn:active{transform:scale(.96)}
 @media(max-width:460px){.dlg-form{grid-template-columns:1fr auto}.dlg-form .dlg-name-in{grid-column:1/-1}}
-@media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:14px}.day{padding:10px 9px;gap:6px}.hour input{width:27px;height:27px;border-radius:10px}.checks{gap:4px;max-width:100%}.hour{font-size:11px}.heart-actions{gap:3px}.heart-actions button{width:22px;height:22px;min-width:22px}}
+@media(min-width:620px){.days{grid-template-columns:1fr 1fr}.day{min-width:0}}@media(max-width:390px){.wrap{padding-left:9px;padding-right:9px}.panel{padding:14px}.day{padding:10px 9px;gap:6px}.plan-btn{height:36px;min-height:36px;font-size:14.5px;border-radius:11px}.plan-grid{gap:4px}.hour input{width:27px;height:27px;border-radius:10px}.checks{gap:4px;max-width:100%}.hour{font-size:11px}.heart-actions{gap:3px}.heart-actions button{width:22px;height:22px;min-width:22px}}
 
 /* 통합 앱 상단 탭 */
 .app-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:rgba(255,255,255,.85);padding:6px;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -396,8 +406,56 @@ function render(){
     });
     renderDayActs();
     talkWrap.append(talkLabel,talkRow,chips);
+
+    // ⏰ 시간 계획 (plan_<날짜>에 JSON 배열로 자동 저장)
+    const planWrap=document.createElement('div');planWrap.className='plan-wrap';
+    const planHead=document.createElement('div');planHead.className='plan-head';
+    const planLabel=document.createElement('div');planLabel.className='plan-label';planLabel.textContent='⏰ 시간 계획';
+    const planBadge=document.createElement('span');planBadge.className='plan-badge';
+    planHead.append(planLabel,planBadge);
+    const planGrid=document.createElement('div');planGrid.className='plan-grid';
+    function readPlan(){
+      try{
+        const raw=localStorage.getItem('plan_'+id);
+        const p=raw?JSON.parse(raw):[];
+        return Array.isArray(p)?p.map(v=>String(v)).filter(v=>/^\d{2}$/.test(v)):[];
+      }catch(e){return [];}
+    }
+    function writePlan(arr){
+      try{localStorage.setItem('plan_'+id,JSON.stringify(arr));}catch(e){}
+    }
+    function refreshPlanBadge(){
+      const n=planGrid.querySelectorAll('.plan-btn.on').length;
+      if(n>0){planBadge.textContent='예정 '+n+'시간';planBadge.classList.add('on');}
+      else{planBadge.textContent='터치해서 예약';planBadge.classList.remove('on');}
+    }
+    {
+      const current=new Set(readPlan());
+      for(let h=6;h<=23;h++){
+        const hs=String(h).padStart(2,'0');
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.className='plan-btn'+(current.has(hs)?' on':'');
+        btn.textContent=h+'시';
+        btn.setAttribute('aria-pressed',current.has(hs)?'true':'false');
+        btn.setAttribute('aria-label',`${fmt(d)} ${h}시 시간 계획`);
+        btn.addEventListener('click',()=>{
+          const set=new Set(readPlan());
+          const on=!set.has(hs);
+          if(on)set.add(hs);else set.delete(hs);
+          writePlan([...set].sort());
+          btn.classList.toggle('on',on);
+          btn.setAttribute('aria-pressed',on?'true':'false');
+          refreshPlanBadge();
+        });
+        planGrid.append(btn);
+      }
+      refreshPlanBadge();
+    }
+    planWrap.append(planHead,planGrid);
+
     const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
-    checks.append(heartActions);card.append(left,checks,meta,talkWrap);
+    checks.append(heartActions);card.append(left,checks,meta,planWrap,talkWrap);
     daysEl.append(card);
   });
   update();
