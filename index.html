@@ -516,8 +516,9 @@ function render(){
     function refreshPlanBadge(){
       const list=readPlan();
       if(!list.length){planBadge.textContent='계획 없음';planBadge.classList.remove('on');return;}
-      const total=list.reduce((s,v)=>s+v.mins,0);
-      planBadge.textContent='예정 '+planMinsText(total);
+      // v24: 메모에 '창제'가 들어간 항목의 시간만 합산
+      const total=list.reduce((s,v)=>s+(String(v.label||'').includes('창제')?v.mins:0),0);
+      planBadge.textContent='창제 예정 '+planMinsText(total);
       planBadge.classList.add('on');
     }
     function renderPlanList(){
@@ -539,7 +540,7 @@ function render(){
           const eTilde=document.createElement('span');eTilde.className='plan-tilde';eTilde.textContent='~';
           eTime.append(eStart,eTilde,eEnd);
           const eMemoRow=document.createElement('div');eMemoRow.className='plan-memo-row';
-          const eMemo=document.createElement('input');eMemo.type='text';eMemo.className='plan-memo';eMemo.maxLength=40;eMemo.placeholder='메모 (예: 점심 후)';eMemo.value=parsed.memo;eMemo.setAttribute('aria-label',`${fmt(d)} 수정 메모`);
+          const eMemo=document.createElement('input');eMemo.type='text';eMemo.className='plan-memo';eMemo.maxLength=40;eMemo.placeholder='메모 (예: 창제, 운동)';eMemo.value=parsed.memo;eMemo.setAttribute('aria-label',`${fmt(d)} 수정 메모`);
           eMemoRow.append(eMemo);
           const eBtns=document.createElement('div');eBtns.className='plan-edit-btns';
           const saveBtn=document.createElement('button');saveBtn.type='submit';saveBtn.className='plan-save';saveBtn.textContent='저장';
@@ -622,7 +623,7 @@ function render(){
     const planTilde=document.createElement('span');planTilde.className='plan-tilde';planTilde.textContent='~';
     planTimeRow.append(startSel,planTilde,endSel);
     const planMemoRow=document.createElement('div');planMemoRow.className='plan-memo-row';
-    const planMemo=document.createElement('input');planMemo.type='text';planMemo.className='plan-memo';planMemo.maxLength=40;planMemo.placeholder='예: 점심 후 (메모만 입력 가능)';planMemo.setAttribute('aria-label',`${fmt(d)} 시간 계획 메모`);
+    const planMemo=document.createElement('input');planMemo.type='text';planMemo.className='plan-memo';planMemo.maxLength=40;planMemo.placeholder='메모 (예: 창제, 운동)';planMemo.setAttribute('aria-label',`${fmt(d)} 시간 계획 메모`);
     const planAdd=document.createElement('button');planAdd.type='submit';planAdd.className='plan-add';planAdd.textContent='추가';
     planMemoRow.append(planMemo,planAdd);
     planForm.append(planTimeRow,planMemoRow);
