@@ -169,6 +169,9 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 #tab-study .chk-btn.checked .box{background:var(--mint-deep);border-color:var(--mint-deep);color:#fff}
 #tab-study .memo-input{width:100%;border:1.5px solid #e2efe7;border-radius:12px;padding:8px 10px;font-size:15px;font-family:inherit;color:var(--r-text);background:#fcfefd}
 #tab-study .memo-input:focus{outline:none;border-color:var(--accent);background:#fff}
+/* v27: 하트 자동 체크 안내 토스트 */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);max-width:calc(100vw - 32px);background:rgba(90,62,133,.94);color:#fff;font-size:14.5px;font-weight:850;padding:10px 16px;border-radius:14px;box-shadow:0 8px 22px rgba(90,62,133,.32);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;text-align:center;line-height:1.35}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -269,6 +272,7 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
   <div class="day-list" id="r-dayList"></div>
 </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const DAILY_GOAL = 5;
 const DEFAULT_SLOTS = 10;
@@ -402,7 +406,10 @@ function render(){
           id:String(v.id||('p'+i)),
           label:String(v.label||''),
           mins:Math.max(0,Number(v.mins)||0),
-          done:!!v.done
+          done:!!v.done,
+          // v27: '창제' 항목 완료 체크로 자동 체크한 하트 수와 위치
+          autoHearts:Math.max(0,Math.floor(Number(v.autoHearts)||0)),
+          autoIdx:Array.isArray(v.autoIdx)?v.autoIdx.map(n=>Number(n)).filter(n=>Number.isInteger(n)&&n>=0):[]
         })).filter(v=>v.label);
       }catch(e){return [];}
     }
@@ -417,6 +424,49 @@ function render(){
       return r+'분';
     }
     function planNewId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+    // v27: 시간 계획 '창제' 항목 완료 체크 ↔ 그 날짜 하트(30분 칸) 자동 체크/해제
+    function planHeartSlots(item){
+      if(!/창제/.test(String(item&&item.label||''))||!(item&&item.mins>0))return 0;
+      return Math.max(1,Math.round(item.mins/30));
+    }
+    function applyPlanAutoHearts(count){
+      const defaultSlots=isWeekend(d)?0:DEFAULT_SLOTS;
+      const arr=(saved[id]||Array(defaultSlots).fill(false)).slice();
+      while(arr.length<defaultSlots)arr.push(false);
+      const idxs=[];
+      for(let i=0;i<arr.length&&idxs.length<count;i++){
+        if(!arr[i]){arr[i]=true;idxs.push(i);}
+      }
+      while(idxs.length<count&&arr.length<40){
+        arr.push(true);idxs.push(arr.length-1);
+      }
+      if(idxs.length){saved[id]=arr;persist();}
+      return idxs;
+    }
+    function revertPlanAutoHearts(item){
+      const count=Math.max(0,Math.floor(Number(item.autoHearts)||0));
+      if(!count)return 0;
+      const defaultSlots=isWeekend(d)?0:DEFAULT_SLOTS;
+      const arr=(saved[id]||Array(defaultSlots).fill(false)).slice();
+      let removed=0;
+      const savedIdx=Array.isArray(item.autoIdx)?item.autoIdx:[];
+      if(savedIdx.length){
+        // 자동 체크한 위치만 뒤에서부터 되돌려 수동으로 누른 하트는 건드리지 않음
+        const used=new Set();
+        for(let k=savedIdx.length-1;k>=0&&removed<count;k--){
+          const i=savedIdx[k];
+          if(used.has(i))continue;
+          used.add(i);
+          if(i>=0&&i<arr.length&&arr[i]){arr[i]=false;removed++;}
+        }
+      }else{
+        for(let i=arr.length-1;i>=0&&removed<count;i--){
+          if(arr[i]){arr[i]=false;removed++;}
+        }
+      }
+      if(removed){saved[id]=arr;persist();}
+      return removed;
+    }
     // v22: 라벨("06:00~07:30 아침") 파싱·시간순 정렬·인라인 수정
     function parsePlanLabel(text){
       const s=String(text||'').trim();
@@ -524,11 +574,40 @@ function render(){
           const next=readPlan();
           const t=next.find(v=>v.id===item.id);
           if(!t)return;
-          t.done=!t.done;
+          const nowDone=!t.done;
+          const need=planHeartSlots(t);
+          const hadAuto=(t.autoHearts>0)||(Array.isArray(t.autoIdx)&&t.autoIdx.length>0);
+          let msg='';
+          let redraw=false;
+          if(nowDone){
+            t.done=true;
+            if(need>0){
+              const idxs=applyPlanAutoHearts(need);
+              t.autoHearts=idxs.length;
+              t.autoIdx=idxs;
+              msg=idxs.length?`하트 ${idxs.length}칸 자동 체크했어요`:'하트가 이미 가득 차 있어요';
+              redraw=true;
+            }else{
+              t.autoHearts=0;t.autoIdx=[];
+            }
+          }else{
+            t.done=false;
+            if(need>0||hadAuto){
+              const removed=revertPlanAutoHearts(t);
+              t.autoHearts=0;t.autoIdx=[];
+              if(removed)msg=`자동 체크한 하트 ${removed}칸을 되돌렸어요`;
+              redraw=true;
+            }
+          }
           writePlan(next);
-          row.classList.toggle('done',t.done);
-          chk.textContent=t.done?'✓':'';
-          chk.setAttribute('aria-checked',t.done?'true':'false');
+          if(redraw){
+            render();
+            if(msg)showToast(msg);
+          }else{
+            row.classList.toggle('done',t.done);
+            chk.textContent=t.done?'✓':'';
+            chk.setAttribute('aria-checked',t.done?'true':'false');
+          }
         });
         const body=document.createElement('div');body.className='plan-text';
         const main=document.createElement('span');main.className='plan-main';main.textContent=item.label;
@@ -628,6 +707,15 @@ function render(){
   update();
 }
 function persist(){try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}}
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  if(!t)return;
+  if(toastTimer){clearTimeout(toastTimer);toastTimer=null;}
+  t.textContent=msg;
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>{t.classList.remove('show');toastTimer=null;},2600);
+}
 function update(){
   const s=dailyStats();
   const countActual=BASE_HOURS+s.totalActual;
