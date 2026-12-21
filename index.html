@@ -211,9 +211,9 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
   <div class="stat"><strong id="left">230시간</strong><span>남은 목표시간</span></div>
 </div>
 <section class="panel">
-  <h2 style="margin:0 0 8px">♡ MY PRAYER · 기원문 ♡</h2>
-  <textarea id="prayer" class="prayer-box" placeholder="이루고자 하는 기원문을 적어 보세요. 입력한 내용은 자동 저장됩니다."></textarea>
-  <div class="prayer-hint"><span>마음의 다짐과 기원문을 적어 두고 매일 함께 바라보세요.</span><span id="prayerStatus"></span></div>
+  <h2 style="margin:0 0 8px">♡ MY HUMAN REVOLUTION · 나의 인간혁명 ♡</h2>
+  <textarea id="prayer" class="prayer-box" placeholder="오늘의 나의 인간혁명을 적어 보세요. 입력한 내용은 자동 저장됩니다."></textarea>
+  <div class="prayer-hint"><span>마음의 다짐과 나의 인간혁명을 적어 두고 매일 함께 바라보세요.</span><span id="prayerStatus"></span></div>
 </section>
 <section class="panel">
   <div class="progress-top"><div><h2 style="margin:0 0 3px">♡ OUR CHALLENGE ♡</h2><small>기존 달성 70시간 + 실제 창제·이월 시간을 함께 계산해요</small></div><strong id="fraction">70/300시간</strong></div>
@@ -752,7 +752,7 @@ document.getElementById('todayBtn').onclick=()=>{const el=document.getElementByI
 document.getElementById('allBtn').onclick=()=>{expanded=!expanded;applyDayVisibility();};
 applyDayVisibility();
 setTimeout(()=>{const el=document.getElementById('day-'+iso(new Date()));if(el&&document.getElementById('tab-chant').classList.contains('active'))el.scrollIntoView({behavior:'auto',block:'center'});},80);
-document.getElementById('reset').onclick=()=>{if(confirm('저장된 체크 기록과 오늘의 결의 메모를 모두 지울까요? (기원문과 기존 70시간은 유지됩니다)')){saved={prayer:saved.prayer||''};persist();render();}};
+document.getElementById('reset').onclick=()=>{if(confirm('저장된 체크 기록과 오늘의 결의 메모를 모두 지울까요? (나의 인간혁명과 기존 70시간은 유지됩니다)')){saved={prayer:saved.prayer||''};persist();render();}};
 
 // 창제 스톱워치 (30분마다 오늘 하트 자동 체크, 화면 꺼짐/백그라운드 대응)
 (function initStopwatch(){
