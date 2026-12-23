@@ -298,6 +298,20 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const isWeekend=d=>d.getDay()===0||d.getDay()===6;
 let dateList=[];
 for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)) dateList.push(new Date(d));
+// v28: 평일 기본 목표 5시간(10칸) → 4시간(8칸) 전환 준비. 이전 버전이 평일 기본값으로 저장해 둔
+// 10칸 배열 중 9·10번째 칸이 모두 비어 있으면 8칸으로 정리한다(체크된 하트·11칸 이상 추가한 하트·주말 배열은 그대로).
+(function migrateLegacyDefaultSlots(){
+  let changed=false;
+  Object.keys(saved).forEach(k=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    const arr=saved[k];
+    if(!Array.isArray(arr)) return;
+    const d=new Date(k+'T00:00:00');
+    if(isNaN(d.getTime())||isWeekend(d)) return;
+    if(arr.length===10 && !arr[8] && !arr[9]){ saved[k]=arr.slice(0,8); changed=true; }
+  });
+  if(changed) persist();
+})();
 function hoursText(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
 function dailyStats(){
   let bank=0, totalActual=0, totalCredited=0, todayBank=0;
