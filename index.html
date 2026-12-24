@@ -71,6 +71,13 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .dlg-del{border:0;background:transparent;color:#9e8cb5;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
 .dlg-del:hover{background:#efe7fa;color:#7b58a6}
 .dlg-empty{font-size:14px;color:var(--muted);text-align:center;padding:8px 0 2px}
+/* 💜 나의 인간혁명 (날짜별 · 일정 맨 밑) */
+.hr-wrap{grid-column:1/-1;margin-top:2px;padding-top:9px;border-top:1px dashed #ece2f7;display:grid;gap:6px}
+.hr-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hr-label{font-size:14.5px;font-weight:900;color:var(--pink-dark);white-space:nowrap}
+.hr-status{font-size:12px;font-weight:800;color:#7b58a6}
+.hr-box{width:100%;min-height:66px;resize:vertical;border:1.5px solid #dfd3f2;border-radius:12px;background:#fcfaff;padding:9px 11px;font-family:inherit;font-size:15px;line-height:1.55;color:var(--ink);outline:none}
+.hr-box:focus{border-color:#9e7ec9}
 /* ⏰ 시간 계획 (리스트형) */
 .plan-wrap{grid-column:1/-1;margin-top:2px;padding-top:9px;border-top:1px dashed #ece2f7;display:grid;gap:7px}
 .plan-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
@@ -204,11 +211,6 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
   <div class="stat"><strong id="left">230시간</strong><span>남은 목표시간</span></div>
 </div>
 <section class="panel">
-  <h2 style="margin:0 0 8px">♡ MY HUMAN REVOLUTION · 나의 인간혁명 ♡</h2>
-  <textarea id="prayer" class="prayer-box" placeholder="오늘의 나의 인간혁명을 적어 보세요. 입력한 내용은 자동 저장됩니다."></textarea>
-  <div class="prayer-hint"><span>마음의 다짐과 나의 인간혁명을 적어 두고 매일 함께 바라보세요.</span><span id="prayerStatus"></span></div>
-</section>
-<section class="panel">
   <div class="progress-top"><div><h2 style="margin:0 0 3px">♡ OUR CHALLENGE ♡</h2><small>기존 달성 70시간 + 실제 창제·이월 시간을 함께 계산해요</small></div><strong id="fraction">70/300시간</strong></div>
   <div class="track"><div class="bar" id="bar"></div></div>
   <div class="letters" id="letters">
@@ -284,14 +286,17 @@ const key = 'yoyaku-zenshin-100man-2027-4h-v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e) { saved = {}; }
 const daysEl=document.getElementById('days');
-const prayerEl=document.getElementById('prayer');
-const prayerStatusEl=document.getElementById('prayerStatus');
-prayerEl.value=saved.prayer||'';
-prayerEl.addEventListener('input',()=>{
-  saved.prayer=prayerEl.value;
-  persist();
-  prayerStatusEl.textContent='저장됨';
-});
+// v30: 날짜별 '나의 인간혁명' (prayer_<YYYY-MM-DD>) — 기존 단일 saved.prayer는 오늘(최초 1회)로 안전 이전
+(function migratePrayerToDay(){
+  try{
+    const legacy=String(saved.prayer||'').trim();
+    if(!legacy||saved.prayerMigratedV30)return;
+    const todayKey='prayer_'+`${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}-${String(new Date().getDate()).padStart(2,'0')}`;
+    if(!localStorage.getItem(todayKey))localStorage.setItem(todayKey,saved.prayer);
+    saved.prayerMigratedV30=true;
+    persist();
+  }catch(e){}
+})();
 const fmt=d=>`${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 const weekday=['일','월','화','수','목','금','토'];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -729,8 +734,28 @@ function render(){
     planWrap.append(planHead,planMsg,planList,planForm);
     renderPlanList();
 
+    // 💜 나의 인간혁명 (v30: 날짜별 일정 맨 밑 · prayer_<YYYY-MM-DD> 자동 저장)
+    const hrWrap=document.createElement('div');hrWrap.className='hr-wrap';
+    const hrHead=document.createElement('div');hrHead.className='hr-head';
+    const hrLabel=document.createElement('div');hrLabel.className='hr-label';hrLabel.textContent='💜 나의 인간혁명';
+    const hrStatus=document.createElement('span');hrStatus.className='hr-status';
+    hrHead.append(hrLabel,hrStatus);
+    const hrBox=document.createElement('textarea');hrBox.className='hr-box';hrBox.rows=2;
+    hrBox.placeholder=fmt(d)+' 나의 인간혁명을 적어 보세요. 자동 저장됩니다.';
+    hrBox.setAttribute('aria-label',`${fmt(d)} 나의 인간혁명`);
+    const hrKey='prayer_'+id;
+    try{hrBox.value=localStorage.getItem(hrKey)||'';}catch(e){hrBox.value='';}
+    hrBox.addEventListener('input',()=>{
+      try{
+        if(hrBox.value)localStorage.setItem(hrKey,hrBox.value);
+        else localStorage.removeItem(hrKey);
+        hrStatus.textContent='저장됨';
+      }catch(e){}
+    });
+    hrWrap.append(hrHead,hrBox);
+
     const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
-    checks.append(heartActions);card.append(left,checks,meta,planWrap);
+    checks.append(heartActions);card.append(left,checks,meta,hrWrap,planWrap);
     daysEl.append(card);
   });
   update();
