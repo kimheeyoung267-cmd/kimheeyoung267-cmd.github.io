@@ -295,7 +295,20 @@ prayerEl.addEventListener('input',()=>{
 const fmt=d=>`${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 const weekday=['일','월','화','수','목','금','토'];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const isWeekend=d=>d.getDay()===0||d.getDay()===6;
+// v29: 공휴일(빨간날)도 주말(토·일)과 같이 창제 휴무(아침·저녁 근행만 목표)로 처리
+const HOLIDAYS={
+  '2026-12-25':'성탄절',
+  '2027-01-01':'신정',
+  '2027-02-06':'설날 연휴',
+  '2027-02-07':'설날',
+  '2027-02-08':'설날 연휴',
+  '2027-02-09':'대체공휴일',
+  '2027-03-01':'삼일절'
+};
+const holidayName=d=>HOLIDAYS[iso(d)]||'';
+const isHoliday=d=>!!holidayName(d);
+const isRealWeekend=d=>d.getDay()===0||d.getDay()===6;
+const isWeekend=d=>isRealWeekend(d)||isHoliday(d);
 let dateList=[];
 for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)) dateList.push(new Date(d));
 // v28: 평일 기본 목표 5시간(10칸) → 4시간(8칸) 전환 준비. 이전 버전이 평일 기본값으로 저장해 둔
@@ -356,13 +369,15 @@ function render(){
   daysEl.innerHTML='';
   const today=iso(new Date());
   dateList.forEach((d,i)=>{
-    const id=iso(d), weekend=isWeekend(d);
+    const id=iso(d), weekend=isWeekend(d), hName=holidayName(d);
     const defaultSlots=weekend?0:DEFAULT_SLOTS;
     const values=(saved[id]||Array(defaultSlots).fill(false)).slice();
     const past=id<today;
     const card=document.createElement('div'); card.className='day'+(id===today?' today':''); card.id='day-'+id;
     const left=document.createElement('div');
-    left.innerHTML=`<div class="daydate">${fmt(d)} <span style="color:${d.getDay()===0?'#8e68bd':d.getDay()===6?'#6b82a3':'inherit'}">(${weekday[d.getDay()]})</span></div><small style="color:#786b88">${i+1}일차${weekend?' · 주말':''}</small>`;
+    const dayColor=(d.getDay()===0||hName)?'#c94a6a':d.getDay()===6?'#6b82a3':'inherit';
+    const dayTag=hName?` · ${hName}`:(isRealWeekend(d)?' · 주말':'');
+    left.innerHTML=`<div class="daydate">${fmt(d)} <span style="color:${dayColor}">(${weekday[d.getDay()]})</span></div><small style="color:${hName?'#c94a6a':'#786b88'}">${i+1}일차${dayTag}</small>`;
     const checks=document.createElement('div'); checks.className='checks';
     {
       const gongyo=(saved['gongyo_'+id]||[false,false]).slice();
@@ -767,7 +782,8 @@ function update(){
       }else if(!v.future || v.carryOut>0){
         balText=`<span class="carry">다음 평일 이월 +${hoursText(Math.max(0,v.carryOut))}시간</span>`;
       }
-      meta.innerHTML=`<span>주말 목표 <b>아침·저녁 근행 (${v.gongyoDone}/2)</b></span>${extraText}${balText}`;
+      const labelPrefix=holidayName(d)?'공휴일 목표':'주말 목표';
+      meta.innerHTML=`<span>${labelPrefix} <b>아침·저녁 근행 (${v.gongyoDone}/2)</b></span>${extraText}${balText}`;
     }else{
       const carryUsed=v.carryIn>0?Math.min(v.actual===0?v.carryIn:Math.max(0,DAILY_GOAL-v.actual),v.carryIn):0;
       const inText=carryUsed>0?`<span class="used">이월 사용 ${hoursText(carryUsed)}시간</span>`:'';
