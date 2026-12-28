@@ -1,14 +1,15 @@
 {
+  "id": "/gosho.html",
   "name": "어서전집 완독표",
   "short_name": "어서전집",
-  "start_url": "./gosho.html?v=2",
-  "scope": "./",
+  "start_url": "/gosho.html?v=3",
+  "scope": "/gosho.html",
   "display": "standalone",
   "background_color": "#F6F3FC",
   "theme_color": "#9B7AD6",
   "icons": [
     {
-      "src": "gosho-icon.png",
+      "src": "/gosho-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

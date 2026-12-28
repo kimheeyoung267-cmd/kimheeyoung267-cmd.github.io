@@ -1,0 +1,18 @@
+{
+  "id": "/changje.html",
+  "name": "창제도전표",
+  "short_name": "창제도전표",
+  "start_url": "/changje.html?v=1",
+  "scope": "/changje.html",
+  "display": "standalone",
+  "background_color": "#f6f3fa",
+  "theme_color": "#ece2fa",
+  "icons": [
+    {
+      "src": "/changje-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

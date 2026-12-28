@@ -1,0 +1,18 @@
+{
+  "id": "/shinin.html",
+  "name": "신·인 도전표",
+  "short_name": "신·인 도전표",
+  "start_url": "/shinin.html?v=1",
+  "scope": "/shinin.html",
+  "display": "standalone",
+  "background_color": "#f3faf5",
+  "theme_color": "#dff3e7",
+  "icons": [
+    {
+      "src": "/shinin-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
