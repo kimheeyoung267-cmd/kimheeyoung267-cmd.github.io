@@ -503,22 +503,24 @@ const PAGE_DAY = {};
 
 /* 그날 쪽수 구간에 해당하는 어서 이름: 구간에서 새로 시작하는 어서, 없으면 이어 읽는 어서(계속:) */
 function goshoNamesForRange(frm, to){
-  const out = [], seen = {};
+  const out = [], seen = {}, seenTitle = {};
+  function push(id, cont){
+    if(seen[id]) return;
+    seen[id] = true;
+    const t = ITEMS[id].title;
+    if(seenTitle[t]) return;   /* 같은 날 같은 이름이 두 번 나오면 한 번만 */
+    seenTitle[t] = true;
+    out.push({title: t, cont: cont});
+  }
   for(let p=frm; p<=to; p++){
     const ids = START_ITEMS[p];
-    if(ids){
-      ids.forEach(function(id){
-        if(!seen[id]){ seen[id] = true; out.push({title: ITEMS[id].title, cont:false}); }
-      });
-    }
+    if(ids) ids.forEach(function(id){ push(id, false); });
   }
   if(out.length) return out;
   let s = null;
   for(let k=UNIQ_STARTS.length-1; k>=0; k--){ if(UNIQ_STARTS[k] <= frm){ s = UNIQ_STARTS[k]; break; } }
   if(s===null) return out;
-  (START_ITEMS[s] || []).forEach(function(id){
-    if(!seen[id]){ seen[id] = true; out.push({title: ITEMS[id].title, cont:true}); }
-  });
+  (START_ITEMS[s] || []).forEach(function(id){ push(id, true); });
   return out;
 }
 ['vol1','vol2'].forEach(function(v){
@@ -700,15 +702,19 @@ function updateWindowNote(v){
   const note = document.getElementById(V_ID[v] + 'WindowNote');
   const btn = document.getElementById(V_ID[v] + 'ViewBtn');
   btn.textContent = state.viewAll[v] ? '최근 7일만 보기' : '전체 보기';
+  const tail = ' 주말·공휴일은 자동 제외됐어요.';
   let s;
   if(state.viewAll[v]){
-    s = plan.name + ' 전체 읽는 날 ' + plan.days.length + '일' + (plan.spareDays ? ' (읽기 ' + plan.needDays + '일 + 완독 후 여유 ' + plan.spareDays + '일)' : '') + '을 보여줘요. 주말·공휴일은 자동 제외됐어요.';
-  }else if(tk < first){
-    s = plan.name + ' 시작일(' + mdOf(first) + ')부터 읽는 날 7일을 보여줘요. 주말·공휴일은 자동 제외됐어요.';
-  }else if(tk > last){
-    s = plan.name + ' 마지막 읽는 날 7일을 보여줘요. 주말·공휴일은 자동 제외됐어요.';
+    s = plan.name + ' 전체 읽는 날 ' + plan.days.length + '일' + (plan.spareDays ? ' (읽기 ' + plan.needDays + '일 + 완독 후 여유 ' + plan.spareDays + '일)' : '') + '을 보여줘요.' + tail;
   }else{
-    s = '오늘 기준 앞 2평일 ~ 뒤 4평일, 읽는 날 7일을 보여줘요. 주말·공휴일은 자동 제외됐어요.';
+    const win = windowDays(v);
+    if(win[0].key === first){
+      s = plan.name + ' 시작일(' + mdOf(first) + ')부터 읽는 날 ' + win.length + '일을 보여줘요.' + tail;
+    }else if(win[win.length-1].key === last){
+      s = plan.name + ' 마지막 읽는 날 ' + win.length + '일을 보여줘요.' + tail;
+    }else{
+      s = '오늘 기준 앞 2평일 ~ 뒤 4평일, 읽는 날 ' + win.length + '일을 보여줘요.' + tail;
+    }
   }
   note.textContent = s;
 }
