@@ -344,6 +344,7 @@ const OLD_STORE_KEY = 'gosho_2027_reading_v1';
 const RANGE_START = '2026-12-28';
 const RANGE_END = '2027-12-31';
 const DOW_NAME = ['일','월','화','수','목','금','토'];
+const V_ID = {vol1:'v1', vol2:'v2'};   /* DOM id 접두사: vol1 -> v1, vol2 -> v2 */
 
 /* 2027년 공휴일 — 우주항공청 「2027년 월력요항」/한국천문연구원 기준 (대체공휴일 포함) */
 const HOLIDAYS = {
@@ -696,8 +697,8 @@ function updateWindowNote(v){
   const plan = PLANS[v];
   const tk = todayKey();
   const first = plan.days[0].key, last = plan.days[plan.days.length-1].key;
-  const note = document.getElementById(v + 'WindowNote');
-  const btn = document.getElementById(v + 'ViewBtn');
+  const note = document.getElementById(V_ID[v] + 'WindowNote');
+  const btn = document.getElementById(V_ID[v] + 'ViewBtn');
   btn.textContent = state.viewAll[v] ? '최근 7일만 보기' : '전체 보기';
   let s;
   if(state.viewAll[v]){
@@ -714,7 +715,7 @@ function updateWindowNote(v){
 
 function renderDays(v){
   const plan = PLANS[v];
-  const daysEl = document.getElementById(v + 'Days');
+  const daysEl = document.getElementById(V_ID[v] + 'Days');
   const tk = todayKey();
   const list = windowDays(v);
   const frag = document.createDocumentFragment();
@@ -994,7 +995,7 @@ document.querySelectorAll('.app-tab').forEach(function(btn){
 
 /* 상권·하권 버튼들 */
 ['vol1','vol2'].forEach(function(v){
-  const pre = v === 'vol1' ? 'v1' : 'v2';
+  const pre = V_ID[v];
   const inp = document.getElementById(pre + 'LastPageInput');
 
   document.getElementById(pre + 'ApplyBtn').addEventListener('click', function(){
