@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#9B7AD6">
+<title>어서전집 완독표</title>
+<link rel="icon" type="image/png" href="gosho-icon.png">
+<link rel="apple-touch-icon" href="gosho-icon.png">
+<link rel="manifest" href="gosho-manifest.json?v=1">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-barun-pen.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="어서전집">
+<style>
+:root{
+  --bg:#F6F3FC;--panel:#FDFCFF;--ink:#3E334D;--muted:#756787;
+  --lav:#9B7AD6;--lav-dark:#7B58A6;--lav-soft:#ECE2FA;--line:#E4DAF3;
+  --mint:#49A899;--mint-deep:#2F8F7F;--mint-soft:#E4F7F3;--mint-line:#8AD4C7;
+  --red:#D6506C;--red-soft:#FDEBF0;--blue:#3B7DD8;--gold:#E0A23A;
+  --shadow:0 10px 26px rgba(123,88,166,.11);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 12% 5%,#fff 0 8%,transparent 27%),linear-gradient(160deg,#f8f4fc,#eeebf5 70%,#f5f0fb);color:var(--ink);font-family:"NanumBarunPen","NanumBarunPenBold",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;min-height:100vh;font-size:17px;line-height:1.45}
+.wrap{max-width:760px;margin:auto;padding:16px 13px 52px}
+button{font-family:inherit}
+h1,h2,p{margin:0}
+
+/* 탭 */
+.app-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:rgba(255,255,255,.85);padding:6px;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.app-tab{border:0;border-radius:13px;padding:12px 8px;font-size:15.5px;font-weight:900;background:transparent;color:var(--muted);cursor:pointer;transition:.18s;line-height:1.25}
+.app-tab.active[data-tab="plan"]{background:linear-gradient(135deg,#b699e0,#8660b8);color:#fff;box-shadow:0 4px 12px rgba(134,96,184,.25)}
+.app-tab.active[data-tab="index"]{background:linear-gradient(135deg,#6fcbbb,#3d9c8b);color:#fff;box-shadow:0 4px 12px rgba(61,156,139,.25)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* 히어로 */
+.hero{position:relative;overflow:hidden;text-align:center;border:1px solid #dfd1f2;border-radius:30px;padding:24px 16px 22px;background:linear-gradient(145deg,#faf7ff 0%,#ebe0fa 54%,#e4e0ef 100%);box-shadow:0 14px 34px rgba(123,88,166,.14)}
+.kicker{font-size:13px;letter-spacing:.1em;color:var(--lav-dark);font-weight:900}
+.hero h1{font-size:clamp(36px,10vw,50px);line-height:1.08;margin:12px 0 6px;letter-spacing:.01em;color:#4a3c5c;font-weight:950}
+.hero h1 span{color:var(--lav-dark)}
+.hero .sub{font-size:17px;color:#68587c;font-weight:800}
+.badge{display:inline-flex;margin-top:14px;border:1px solid #d9c6f0;background:#ffffffcc;color:#6f4f96;border-radius:999px;padding:9px 16px;font-size:14.5px;font-weight:850;line-height:1.35}
+
+/* 모드 전환 */
+.mode-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mode-btn{border:1.5px solid var(--line);background:rgba(253,252,255,.92);border-radius:20px;padding:11px 8px;font-size:16px;font-weight:900;color:#6a5c80;cursor:pointer;line-height:1.2;transition:.15s}
+.mode-btn small{display:block;font-size:12.5px;font-weight:800;margin-top:4px;color:var(--muted)}
+.mode-btn.active{background:linear-gradient(135deg,#b699e0,#8660b8);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(134,96,184,.28)}
+.mode-btn.active small{color:#f4edff}
+.mode-btn:active{transform:scale(.98)}
+
+/* 패널 */
+.panel{background:rgba(253,252,255,.97);border:1px solid var(--line);border-radius:24px;padding:16px;margin-top:12px;box-shadow:var(--shadow)}
+.panel h2{font-size:19px;margin:0 0 10px;letter-spacing:-.02em;color:#544369;font-weight:900}
+.note{font-size:14px;color:var(--muted);line-height:1.65;margin:8px 0 0}
+
+/* 요약 */
+.progress-top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:10px}
+.progress-top>div{min-width:0;flex:1}
+.progress-top h2{margin:0 0 2px;font-size:18px}
+.progress-top small{color:var(--muted);font-size:13.5px;font-weight:800;display:block}
+.progress-top strong{font-size:clamp(22px,6vw,28px);color:var(--lav-dark);white-space:nowrap;flex:0 0 auto;letter-spacing:-.03em}
+.track{height:15px;background:#ebe5f3;border-radius:99px;overflow:hidden;padding:2px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#cbb5eb,#8f6bc0);border-radius:99px;transition:width .25s}
+.vol-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.vol-card{border:1px solid #e5dbf3;border-radius:17px;padding:11px 12px;background:linear-gradient(180deg,#fcfaff,#f5f0fb)}
+.vol-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.vol-head b{font-size:16.5px;font-weight:900;color:#544369}
+.vol-head span{font-size:12.5px;color:var(--muted);font-weight:800}
+.mini-track{height:9px;background:#eae3f4;border-radius:99px;overflow:hidden;margin-top:7px}
+.mini-bar{height:100%;width:0;background:linear-gradient(90deg,#c3a9ea,#9B7AD6);border-radius:99px;transition:width .25s}
+.mini-bar.ha{background:linear-gradient(90deg,#8fdcd0,#49A899)}
+.vol-num{margin-top:6px;font-size:13.5px;font-weight:900;color:var(--lav-dark)}
+.vol-card.ha .vol-num{color:var(--mint-deep)}
+.start-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap}
+.start-row label{font-size:15.5px;font-weight:900;color:#544369}
+.start-ctrl{display:flex;align-items:center;gap:6px}
+.start-ctrl input{width:98px;padding:9px 8px;font-size:19px;font-weight:900;text-align:center;border:1.5px solid #d7c9eb;border-radius:12px;font-family:inherit;color:var(--ink);background:#fcfaff;outline:none}
+.start-ctrl input:focus{border-color:var(--lav)}
+.btn-sm{background:linear-gradient(135deg,#b699e0,#8660b8);color:#fff;border:0;border-radius:12px;padding:10px 15px;font-size:15.5px;font-weight:900;cursor:pointer}
+.btn-sm:active{transform:scale(.98)}
+
+/* 날짜 카드 */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.secondary{background:#f3eff9;border:1.5px solid #dfd3f0;color:#654c85;border-radius:14px;padding:11px 15px;font-size:15.5px;font-weight:900;cursor:pointer}
+.secondary:active{transform:scale(.98)}
+.days{display:grid;gap:9px;margin-top:12px}
+.day{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid #e6dcf3;border-radius:20px;background:#fff;padding:12px 14px;box-shadow:0 3px 10px rgba(123,88,166,.05)}
+.day.today{border:2px solid #9c79cc;background:#faf6ff;box-shadow:0 0 0 3px #ece2fa99}
+.day.done{background:linear-gradient(180deg,#f8fdfc,#edf9f5);border-color:#9bd9cc}
+.day.off{background:#fdf9fa;border-color:#f3dbe3}
+.day.spare{background:#fbfaf6;border-color:#ece4cf}
+.day-main{min-width:0;flex:1}
+.daydate{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:21px;font-weight:900;color:#4a3c5c;line-height:1.15}
+.daydate .dow{font-size:17px;font-weight:900}
+.dow.sun{color:var(--red)}
+.dow.sat{color:var(--blue)}
+.dow.hol{color:var(--red)}
+.today-badge{display:inline-block;background:var(--lav);color:#fff;font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px}
+.dayrange{font-size:24px;font-weight:900;color:var(--lav-dark);margin-top:5px;letter-spacing:-.01em;line-height:1.2}
+.dayrange small{font-size:13.5px;color:var(--muted);font-weight:800;margin-left:4px;letter-spacing:0}
+.day.off .dayrange{font-size:17px;color:var(--red);font-weight:900}
+.day.spare .dayrange{font-size:17px;color:#9a8342}
+.donebtn{flex:0 0 auto;width:66px;height:66px;border-radius:50%;border:2.5px solid var(--mint-line);background:#f2fbf9;color:#bfe6df;font-size:30px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1;transition:.15s;padding:0}
+.donebtn span{font-size:11px;font-weight:900;color:var(--mint);margin-top:2px;letter-spacing:-.02em}
+.donebtn.done{background:linear-gradient(145deg,#7dd3c4,#49a899);border-color:#3e9c8d;color:#fff;box-shadow:0 5px 14px rgba(73,168,153,.42)}
+.donebtn.done span{color:#fff}
+.donebtn:active{transform:scale(.95)}
+.offbadge{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px}
+.offtag{display:inline-block;background:var(--red-soft);color:var(--red);border:1.5px solid #f3bccb;border-radius:999px;padding:6px 13px;font-size:15px;font-weight:900;line-height:1.2}
+.offname{font-size:12.5px;font-weight:850;color:var(--red);text-align:center;line-height:1.25;max-width:110px}
+.sparebadge{flex:0 0 auto;display:inline-block;background:#f7f0da;color:#8e7630;border:1.5px solid #eadfb8;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:900}
+
+/* 색인 검색 */
+.idx-head{border:1px solid #d5ece7;border-radius:26px;padding:20px 16px;background:linear-gradient(145deg,#f7fdfb 0%,#e6f6f2 60%,#efeaf9 100%);box-shadow:0 12px 28px rgba(73,168,153,.12);text-align:center}
+.idx-head .kicker{color:var(--mint-deep)}
+.idx-head h1{font-size:clamp(28px,7.6vw,38px);color:#3f4a5c;margin:8px 0 6px;font-weight:950}
+.idx-head .sub{font-size:15.5px;color:#5b6b73;font-weight:800}
+.search-panel{margin-top:12px}
+.search-box{width:100%;border:1.5px solid #d7c9eb;border-radius:16px;background:#fcfaff;padding:13px 14px;font-size:17px;font-family:inherit;color:var(--ink);outline:none}
+.search-box:focus{border-color:var(--lav)}
+.search-box::placeholder{color:#a89bb9}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1.5px solid #e0d5f1;background:#fff;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:900;color:#6a5c80;cursor:pointer;line-height:1.1}
+.chip.active{background:linear-gradient(135deg,#b699e0,#8660b8);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(134,96,184,.22)}
+.volfilter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.vol-chip{border:1.5px solid #d5ece7;background:#fff;border-radius:13px;padding:9px 4px;font-size:14.5px;font-weight:900;color:#3d7d72;cursor:pointer;line-height:1.2}
+.vol-chip.active{background:linear-gradient(135deg,#6fcbbb,#3d9c8b);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(61,156,139,.22)}
+.index-count{margin-top:10px;font-size:14px;font-weight:850;color:var(--muted)}
+.idx-list{display:grid;gap:8px;margin-top:12px}
+.idx-item{background:#fff;border:1.5px solid #e6dcf3;border-radius:18px;padding:12px 14px;box-shadow:0 3px 10px rgba(123,88,166,.05)}
+.idx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.idx-title{font-size:17.5px;font-weight:900;color:#463a58;line-height:1.4;word-break:keep-all}
+.vol-badge{flex:0 0 auto;font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 10px;line-height:1.2;white-space:nowrap}
+.vol-badge.sang{background:var(--lav-soft);color:var(--lav-dark);border:1px solid #d9c8f0}
+.vol-badge.ha{background:var(--mint-soft);color:var(--mint-deep);border:1px solid #b3e3da}
+.idx-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.idx-pages{font-size:20px;font-weight:900;color:var(--lav-dark);letter-spacing:-.01em}
+.idx-pages small{font-size:13px;color:var(--muted);font-weight:800;margin-left:2px}
+.sync-btn{border:1.5px solid var(--mint-line);background:var(--mint-soft);color:var(--mint-deep);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:900;cursor:pointer;line-height:1.2}
+.sync-btn:active{transform:scale(.97)}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-weight:800;font-size:15.5px}
+.foot-note{margin-top:14px;font-size:13px;color:var(--muted);line-height:1.65;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);max-width:calc(100vw - 32px);background:rgba(90,62,133,.94);color:#fff;font-size:14.5px;font-weight:850;padding:10px 16px;border-radius:14px;box-shadow:0 8px 22px rgba(90,62,133,.32);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;text-align:center;line-height:1.35}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes flashCard{0%{box-shadow:0 0 0 0 rgba(155,122,214,.55)}100%{box-shadow:0 0 0 14px rgba(155,122,214,0)}}
+.day.flash{animation:flashCard 1s ease-out}
+@media (max-width:360px){.donebtn{width:60px;height:60px;font-size:27px}.daydate{font-size:19px}.dayrange{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="app-tabs" role="tablist">
+  <button type="button" class="app-tab active" data-tab="plan">📖 1년 완독표</button>
+  <button type="button" class="app-tab" data-tab="index">🔎 어서 색인 검색</button>
+</nav>
+
+<!-- ══════════ 탭 1: 1년 완독표 ══════════ -->
+<div id="tab-plan" class="tab-panel active">
+  <header class="hero">
+    <div class="kicker">2027 · 니치렌대성인어서전집</div>
+    <h1>어서전집 <span>완독표</span></h1>
+    <div class="sub">상·하권 1~1,617쪽 · 2027.01.01 — 12.31</div>
+    <div class="badge" id="heroBadge">하루 7쪽 · 231평일 · 여유 15일</div>
+  </header>
+
+  <div class="mode-toggle" role="group" aria-label="목표 선택">
+    <button type="button" class="mode-btn active" id="modeFull" data-mode="full">상·하권<small>1,617쪽 · 하루 7쪽</small></button>
+    <button type="button" class="mode-btn" id="modeSang" data-mode="sang">상권만<small>880쪽 · 하루 4쪽</small></button>
+  </div>
+
+  <section class="panel">
+    <div class="progress-top">
+      <div>
+        <h2>읽은 쪽수</h2>
+        <small id="progSub">마지막 읽은 쪽수</small>
+      </div>
+      <strong id="countText">0 / 1,617쪽</strong>
+    </div>
+    <div class="track"><div class="bar" id="bar"></div></div>
+    <div class="vol-grid">
+      <div class="vol-card">
+        <div class="vol-head"><b>상권</b><span>1~880쪽</span></div>
+        <div class="mini-track"><div class="mini-bar" id="barSang"></div></div>
+        <div class="vol-num" id="volSangNum">0 / 880쪽</div>
+      </div>
+      <div class="vol-card ha">
+        <div class="vol-head"><b>하권</b><span>881~1,617쪽</span></div>
+        <div class="mini-track"><div class="mini-bar ha" id="barHa"></div></div>
+        <div class="vol-num" id="volHaNum">0 / 737쪽</div>
+      </div>
+    </div>
+    <div class="start-row">
+      <label for="lastPageInput">마지막 읽은 쪽수</label>
+      <div class="start-ctrl">
+        <input type="number" id="lastPageInput" min="0" max="1617" inputmode="numeric" placeholder="0" aria-label="마지막 읽은 쪽수">
+        <button type="button" class="btn-sm" id="applyLastBtn">저장</button>
+      </div>
+    </div>
+    <p class="note" id="planNote"></p>
+  </section>
+
+  <section class="panel">
+    <h2>📅 날짜별 읽기</h2>
+    <p class="note" style="margin-top:-4px" id="windowNote"></p>
+    <div class="toolbar">
+      <button type="button" class="secondary" id="todayBtn">오늘로 이동</button>
+      <button type="button" class="secondary" id="viewBtn">전체 보기</button>
+    </div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <p class="foot-note">기록은 이 기기의 브라우저에만 저장돼요.<br>2027년 공휴일은 우주항공청 월력요항 기준(대체공휴일 포함)이에요.</p>
+</div>
+
+<!-- ══════════ 탭 2: 어서 색인 검색 ══════════ -->
+<div id="tab-index" class="tab-panel">
+  <header class="idx-head">
+    <div class="kicker">『니치렌대성인어서전집』 색인 1~9쪽</div>
+    <h1>🔎 어서 색인 검색</h1>
+    <div class="sub">가~하 전체 어서 이름과 쪽수를 찾아봐요</div>
+  </header>
+
+  <section class="panel search-panel">
+    <input type="search" id="q" class="search-box" placeholder="어서 제목으로 찾기 (예: 법화, 도키, 신심)" autocomplete="off" aria-label="어서 제목 검색">
+    <div class="chips" id="chips" role="group" aria-label="초성 필터"></div>
+    <div class="volfilter" role="group" aria-label="권 필터">
+      <button type="button" class="vol-chip active" data-vol="all">전체</button>
+      <button type="button" class="vol-chip" data-vol="sang">상권 1~880</button>
+      <button type="button" class="vol-chip" data-vol="ha">하권 881~1,617</button>
+    </div>
+    <div class="index-count" id="indexCount"></div>
+  </section>
+
+  <div class="idx-list" id="idxList"></div>
+  <p class="foot-note">쪽수의 '상권/하권'은 상권 1~880쪽 · 하권 881~1,617쪽 기준이에요.<br>'여기에 읽기 진도 맞추기'를 누르면 마지막 읽은 쪽수가 그 쪽수로 바뀌어요.</p>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════════
+   어서전집 완독표 (gosho.html)
+   저장 키: gosho_2027_reading_v1  (도전체크표와 완전히 분리)
+   ════════════════════════════════════════════════════════════════ */
+const STORE_KEY = 'gosho_2027_reading_v1';
+const TAB_KEY = 'gosho_active_tab_v1';
+
+/* 2027년 공휴일 — 우주항공청 「2027년 월력요항」/한국천문연구원 기준 (대체공휴일 포함) */
+const HOLIDAYS = {
+  '2027-01-01':'신정',
+  '2027-02-06':'설날',
+  '2027-02-07':'설날',
+  '2027-02-08':'설날 연휴',
+  '2027-02-09':'설날 대체공휴일',
+  '2027-03-01':'삼일절',
+  '2027-05-01':'노동절',
+  '2027-05-03':'노동절 대체공휴일',
+  '2027-05-05':'어린이날',
+  '2027-05-13':'부처님오신날',
+  '2027-06-06':'현충일',
+  '2027-07-17':'제헌절',
+  '2027-07-19':'제헌절 대체공휴일',
+  '2027-08-15':'광복절',
+  '2027-08-16':'광복절 대체공휴일',
+  '2027-09-14':'추석 연휴',
+  '2027-09-15':'추석',
+  '2027-09-16':'추석 연휴',
+  '2027-10-03':'개천절',
+  '2027-10-04':'개천절 대체공휴일',
+  '2027-10-09':'한글날',
+  '2027-10-11':'한글날 대체공휴일',
+  '2027-12-25':'기독탄신일',
+  '2027-12-27':'기독탄신일 대체공휴일'
+};
+
+const MODES = {
+  full: {total:1617, goal:7, label:'상·하권', short:'1,617쪽 · 하루 7쪽'},
+  sang: {total:880,  goal:4, label:'상권만',  short:'880쪽 · 하루 4쪽'}
+};
+
+const DOW_NAME = ['일','월','화','수','목','금','토'];
+
+/* ── 날짜 유틸 ── */
+function pad2(n){return String(n).padStart(2,'0');}
+function keyOf(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function dateOf(k){const p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function todayKey(){
+  const n=new Date();
+  return n.getFullYear()+'-'+pad2(n.getMonth()+1)+'-'+pad2(n.getDate());
+}
+function fmt(n){return Number(n).toLocaleString('ko-KR');}
+
+/* ── 2027년 달력 만들기 ── */
+const YEAR_DAYS = [];
+(function(){
+  let d = new Date(2027,0,1);
+  let weekdayNo = 0;
+  while(d.getFullYear()===2027){
+    const key = keyOf(d);
+    const dow = d.getDay();
+    const hol = HOLIDAYS[key] || '';
+    const isWeekend = (dow===0 || dow===6);
+    const off = isWeekend || !!hol;
+    if(!off) weekdayNo += 1;
+    YEAR_DAYS.push({key, dow, m:d.getMonth()+1, d:d.getDate(), hol, isWeekend, off, weekdayNo: off?0:weekdayNo});
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+  }
+})();
+const TOTAL_WEEKDAYS = YEAR_DAYS.filter(x=>!x.off).length;   // 246
+const WEEKDAY_DAYS = YEAR_DAYS.filter(x=>!x.off);
+
+/* 모드별 계획: 평일 순번 → 쪽수 구간 */
+function buildPlan(mode){
+  const info = MODES[mode];
+  const needDays = Math.ceil(info.total / info.goal);
+  const map = {};
+  WEEKDAY_DAYS.forEach((day, i)=>{
+    const n = i+1;
+    if(n > needDays){ map[day.key] = {spare:true}; return; }
+    const from = (n-1)*info.goal + 1;
+    const to = Math.min(n*info.goal, info.total);
+    map[day.key] = {from, to, count:to-from+1, dayNo:n};
+  });
+  const endKey = needDays<=WEEKDAY_DAYS.length ? WEEKDAY_DAYS[needDays-1].key : null;
+  return {info, needDays, map, endKey, spareDays: Math.max(0, TOTAL_WEEKDAYS-needDays)};
+}
+const PLANS = {full:buildPlan('full'), sang:buildPlan('sang')};
+
+/* ── 상태 ── */
+const state = {
+  mode:'full',
+  full:{lastPage:0, checks:{}},
+  sang:{lastPage:0, checks:{}},
+  viewAll:false
+};
+(function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    if(!p || typeof p!=='object') return;
+    if(p.mode==='sang'||p.mode==='full') state.mode = p.mode;
+    ['full','sang'].forEach(m=>{
+      const src = p[m];
+      if(src && typeof src==='object'){
+        const total = MODES[m].total;
+        let lp = Number(src.lastPage);
+        state[m].lastPage = (!isNaN(lp) && lp>=0) ? Math.min(total, Math.floor(lp)) : 0;
+        state[m].checks = (src.checks && typeof src.checks==='object') ? src.checks : {};
+      }
+    });
+  }catch(e){}
+})();
+function saveState(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      v:1, mode:state.mode,
+      full:state.full, sang:state.sang
+    }));
+  }catch(e){}
+}
+function cur(){return state[state.mode];}
+function curPlan(){return PLANS[state.mode];}
+
+/* 유효 마지막 쪽수 = max(기준 lastPage, 체크한 날짜들의 마지막 쪽수) */
+function effectiveLastPage(){
+  const c = cur(), plan = curPlan();
+  let m = c.lastPage;
+  Object.keys(c.checks).forEach(k=>{
+    if(!c.checks[k]) return;
+    const p = plan.map[k];
+    if(p && !p.spare && p.to > m) m = p.to;
+  });
+  return Math.min(plan.info.total, m);
+}
+
+/* ── 토스트 ── */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 1900);
+}
+
+/* ════════════ 탭 1 렌더 ════════════ */
+function renderSummary(){
+  const plan = curPlan(), total = plan.info.total;
+  const last = effectiveLastPage();
+  const pct = total ? Math.round((last/total)*100) : 0;
+  document.getElementById('countText').textContent = fmt(last)+' / '+fmt(total)+'쪽';
+  document.getElementById('bar').style.width = pct+'%';
+  document.getElementById('progSub').textContent = '전체 진행률 '+pct+'% · '+plan.info.label+' '+plan.info.short;
+
+  const sangRead = Math.min(last, 880);
+  const haRead = Math.max(0, Math.min(last, 1617) - 880);
+  document.getElementById('barSang').style.width = Math.round(sangRead/880*100)+'%';
+  document.getElementById('volSangNum').textContent = fmt(sangRead)+' / 880쪽 ('+Math.round(sangRead/880*100)+'%)';
+  document.getElementById('barHa').style.width = Math.round(haRead/737*100)+'%';
+  document.getElementById('volHaNum').textContent = fmt(haRead)+' / 737쪽 ('+Math.round(haRead/737*100)+'%)';
+
+  const inp = document.getElementById('lastPageInput');
+  inp.value = last;
+  inp.max = total;
+
+  // hero 배지
+  const endDate = plan.endKey ? dateOf(plan.endKey) : null;
+  const endText = endDate ? (endDate.getMonth()+1)+'/'+endDate.getDate()+' 완독' : '';
+  document.getElementById('heroBadge').textContent =
+    '하루 '+plan.info.goal+'쪽 · '+plan.needDays+'평일'+(endText?' · '+endText:'')+' · 여유 '+plan.spareDays+'일';
+
+  // 안내 문구
+  document.getElementById('planNote').innerHTML =
+    '2027년 1~'+fmt(plan.info.total)+'쪽을 <b>하루 '+plan.info.goal+'쪽</b>씩 읽으면 <b>평일 '+plan.needDays+'일</b>('+ (plan.endKey? (dateOf(plan.endKey).getMonth()+1)+'월 '+dateOf(plan.endKey).getDate()+'일' : '-') +')에 완독해요. '+
+    '2027년 평일은 '+TOTAL_WEEKDAYS+'일(주말·공휴일 '+(YEAR_DAYS.length-TOTAL_WEEKDAYS)+'일 제외)이라 '+plan.spareDays+'일 여유가 있어요. '+
+    '완료 체크(✓)를 누르면 그날 마지막 쪽수까지 읽은 걸로 진도가 올라가요.';
+}
+
+function windowRange(){
+  const tk = todayKey();
+  if(tk < '2027-01-01') return {start:'2027-01-01', end:'2027-01-07'};
+  if(tk > '2027-12-31') return {start:'2027-12-25', end:'2027-12-31'};
+  const t = dateOf(tk);
+  let s = new Date(t.getFullYear(), t.getMonth(), t.getDate()-2);
+  let e = new Date(t.getFullYear(), t.getMonth(), t.getDate()+4);
+  const first = dateOf('2027-01-01'), last = dateOf('2027-12-31');
+  if(s < first){ s = first; e = new Date(2027,0,7); }
+  if(e > last){ e = last; s = new Date(2027,11,25); }
+  return {start:keyOf(s), end:keyOf(e)};
+}
+
+function renderDays(){
+  const plan = curPlan(), c = cur();
+  const daysEl = document.getElementById('days');
+  const tk = todayKey();
+  const win = windowRange();
+  const list = state.viewAll ? YEAR_DAYS : YEAR_DAYS.filter(d=>d.key>=win.start && d.key<=win.end);
+  const frag = document.createDocumentFragment();
+
+  list.forEach(day=>{
+    const p = plan.map[day.key];
+    const card = document.createElement('div');
+    card.id = 'day-'+day.key;
+    let cls = 'day';
+    if(day.key===tk) cls += ' today';
+    if(day.off) cls += ' off';
+    else if(p && p.spare) cls += ' spare';
+    else if(c.checks[day.key]) cls += ' done';
+    card.className = cls;
+
+    const dowCls = day.isWeekend ? (day.dow===0?'sun':'sat') : (day.hol?'hol':'');
+    const todayBadge = day.key===tk ? '<span class="today-badge">오늘</span>' : '';
+    let right = '', range = '';
+
+    if(day.off){
+      const label = day.hol || (day.dow===0?'일요일':'토요일');
+      range = '<div class="dayrange">휴무</div>';
+      right = '<div class="offbadge"><span class="offtag">휴무</span><span class="offname">'+label+'</span></div>';
+    }else if(p && p.spare){
+      range = '<div class="dayrange">완독 후 여유일</div>';
+      right = '<span class="sparebadge">여유</span>';
+    }else{
+      range = '<div class="dayrange">'+fmt(p.from)+'~'+fmt(p.to)+'쪽<small>'+p.count+'쪽</small></div>';
+      const done = !!c.checks[day.key];
+      right = '<button type="button" class="donebtn'+(done?' done':'')+'" data-key="'+day.key+'" aria-label="'+day.m+ '월 '+day.d+'일 완료 체크" aria-pressed="'+(done?'true':'false')+'">✓<span>'+(done?'완료!':'완료')+'</span></button>';
+    }
+
+    card.innerHTML =
+      '<div class="day-main">'+
+        '<div class="daydate">'+day.m+'/'+day.d+' <span class="dow '+dowCls+'">('+DOW_NAME[day.dow]+')</span>'+todayBadge+'</div>'+
+        range+
+      '</div>'+right;
+    frag.appendChild(card);
+  });
+
+  daysEl.innerHTML = '';
+  daysEl.appendChild(frag);
+
+  daysEl.querySelectorAll('.donebtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const k = btn.getAttribute('data-key');
+      const cc = cur();
+      if(cc.checks[k]){
+        delete cc.checks[k];
+      }else{
+        cc.checks[k] = true;
+        const p = plan.map[k];
+        toast((k.slice(5,7)*1)+'/'+(k.slice(8,10)*1)+' ('+DOW_NAME[dateOf(k).getDay()]+') '+fmt(p.from)+'~'+fmt(p.to)+'쪽 완료! 🎉');
+      }
+      saveState();
+      renderSummary();
+      renderDays();
+    });
+  });
+
+  document.getElementById('viewBtn').textContent = state.viewAll ? '최근 7일만 보기' : '전체 보기';
+  document.getElementById('windowNote').textContent = state.viewAll
+    ? '2027년 1월 1일 ~ 12월 31일 전체 날짜를 보여줘요. 휴무일은 빨간 태그로 표시돼요.'
+    : '오늘 기준 앞 2일 ~ 뒤 4일(7일)을 보여줘요. 휴무일은 빨간 태그로 표시돼요.';
+}
+
+function applyManualPage(v){
+  const plan = curPlan(), c = cur();
+  v = Math.floor(Number(v));
+  if(isNaN(v) || v < 0) v = 0;
+  if(v > plan.info.total) v = plan.info.total;
+  c.lastPage = v;
+  // 기준 쪽수보다 뒤까지 체크된 날짜는 정리(진도와 일치하도록)
+  Object.keys(c.checks).forEach(k=>{
+    const p = plan.map[k];
+    if(!p || p.spare || p.to > v) delete c.checks[k];
+  });
+  saveState();
+  renderSummary();
+  renderDays();
+  return v;
+}
+
+/* ════════════ 색인 데이터 ════════════ */
+const GOSHO_INDEX = [["가연정업서",[985],"하","ㄱ"],["가채방법멸죄초",[1125],"하","ㄱ"],["간효팔변초",[576],"상","ㄱ"],["감검 어서",[1465],"하","ㄱ"],["개목초 상,하",[186,210],"상","ㄱ"],["겐소보 답서",[1286],"하","ㄱ"],["겐초사 도류에의 어장",[173],"상","ㄱ"],["고니치니 답서",[934],"하","ㄱ"],["고니치보 어서",[926],"하","ㄱ"],["고니치상인 답서",[932],"하","ㄱ"],["고난장 답서",[184],"상","ㄱ"],["고다이의 혀어서",[1599],"하","ㄱ"],["고우니부인 어서",[1324],"하","ㄱ"],["고우입도전 답서",[1323],"하","ㄱ"],["고쿠라쿠사 료칸에의 어장",[174],"상","ㄱ"],["관심의 본존 득의초",[972],"하","ㄱ"],["관심의 본존초",[238],"상","ㄱ"],["관심의 본존초 송장",[255],"상","ㄱ"],["교기시국초",[438],"상","ㄱ"],["교부 사에몬노조부인 답서",[1397],"하","ㄱ"],["교빈 답서",[179],"상","ㄱ"],["교빈소장 회통",[180],"상","ㄱ"],["교오님 어서",[1123],"하","ㄱ"],["교오전 답서",[1124],"하","ㄱ"],["교행증 어서",[1276],"하","ㄱ"],["구로타로전 답서(건치 2)",[1535],"하","ㄱ"],["구로타로전 답서(홍안 원)",[1553],"하","ㄱ"],["구보니부인 답서(홍안 원·5)",[1478],"하","ㄱ"],["구보니부인 답서(홍안 원·6)",[1479],"하","ㄱ"],["구보니부인 답서(홍안 2·5)",[1481],"하","ㄱ"],["구보니부인 답서(홍안 2·12)",[1483],"하","ㄱ"],["구보니부인 답서(홍안 3)",[1485],"하","ㄱ"],["구보니부인 답서(홍안 4)",[1485],"하","ㄱ"],["귀복정법 어서",[1301],"하","ㄱ"],["근로지고 어서",[1299],"하","ㄱ"],["기도경 송장",[1356],"하","ㄱ"],["기도초",[1344],"하","ㄱ"],["기조보 어서",[892],"하","ㄱ"],["긴고전 답서",[999],"하","ㄱ"],["나무 어서",[1299],"하","ㄴ"],["나카쓰카사 사에몬노조전 답서(이병서)",[1178],"하","ㄴ"],["나카오키입도 소식",[1331],"하","ㄴ"],["난부 로쿠로전 어서",[1374],"하","ㄴ"],["난조전 답서(건치 원)",[1541],"하","ㄴ"],["난조전 답서(건치 2·1)",[1529],"하","ㄴ"],["난조전 답서(건치 2·3)",[1530],"하","ㄴ"],["난조전 답서(오하시타로서)",[1531],"하","ㄴ"],["난조전 답서(홍안 3)",[1566],"하","ㄴ"],["난조전 답서(홍안 3·12)",[1573],"하","ㄴ"],["난조전 답서(홍안 4)",[1578],"하","ㄴ"],["난조전부인 답서",[1547],"하","ㄴ"],["난조 효에시치로전 어서",[1493],"하","ㄴ"],["내림담화 어서",[1300],"하","ㄴ"],["니시야마전 답서(건치 2)",[1474],"하","ㄴ"],["니시야마전 답서(홍안 4)",[1476],"하","ㄴ"],["니시야마전 답서",[1477],"하","ㄴ"],["니이케 어서",[1439],"하","ㄴ"],["니이케전 어소식",[1435],"하","ㄴ"],["니치겐묘 조립석가불 공양사",[1187],"하","ㄴ"],["니치쿤니부인 답서",[1262],"하","ㄴ"],["니치묘부인 답서(건치 3)",[1243],"하","ㄴ"],["니치묘부인 답서(홍안 원)",[1245],"하","ㄴ"],["니치묘성인 어서",[1213],"하","ㄴ"],["니타전 어서",[1452],"하","ㄴ"],["닛코 유계치문",[1617],"하","ㄴ"],["다이가쿠 사부로전 어서",[1203],"하","ㄷ"],["다이부쓰전 별당에의 어장",[174],"상","ㄷ"],["다이후노사칸전 답서(홍안 3)",[1103],"하","ㄷ"],["다이후노사칸전 답서(홍안 4)",[1105],"하","ㄷ"],["다카하시입도전 답서",[1458],"하","ㄷ"],["다카하시전 답서(건치 원)",[1457],"하","ㄷ"],["다카하시전 답서(원)",[1467],"하","ㄷ"],["다호사에의 어장",[176],"상","ㄷ"],["단월모 답서",[1294],"하","ㄷ"],["단의초",[1514],"하","ㄷ"],["당세 염불자 무간지옥사",[104],"상","ㄷ"],["당체의초",[510],"상","ㄷ"],["동 송장",[519],"상","ㄷ"],["대과보 어서",[1298],"하","ㄷ"],["대니부인 답서",[908],"하","ㄷ"],["대두 어서",[1210],"하","ㄷ"],["대백우거서",[1543],"하","ㄷ"],["대백우거 어소식",[1584],"하","ㄷ"],["대악대선 어서",[1300],"하","ㄷ"],["태라도마리 어서",[951],"하","ㅌ"],["도량신 수호사",[979],"하","ㄷ"],["도묘전문 어서",[1242],"하","ㄷ"],["도키미쓰 답서",[1549],"하","ㄷ"],["도키니부인 답서",[975],"하","ㄷ"],["도키입도전 답서(문영 8)",[955],"하","ㄷ"],["도키입도전 답서(홍안 4)",[993],"하","ㄷ"],["도키전니부인 어서",[990],"하","ㄷ"],["도키전 답서(문영 7)",[949],"하","ㄷ"],["도키전 답서(문영 8)",[950],"하","ㄷ"],["도키전 답서(문영 9)",[962],"하","ㄷ"],["도키전 답서(문영 10)",[963],"하","ㄷ"],["도키전 답서",[964],"하","ㄷ"],["도키전 답서(문영 12)",[968],"하","ㄷ"],["도키전 답서(건치 2)",[978],"하","ㄷ"],["도키전 답서",[987],"하","ㄷ"],["도키전 어서(문영 11)",[964],"하","ㄷ"],["도키전 어서(건치 원)",[969],"하","ㄷ"],["도키전 어소식",[949],"하","ㄷ"],["동생동명 어서",[1114],"하","ㄷ"],["동일함미 어서",[1447],"하","ㄷ"],["로쿠로 쓰네나가 어소식",[1368],"하","ㄹ"],["로쿠로 지로전 답서",[1464],"하","ㄹ"],["류센사 신장",[849],"상","ㄹ"],["마마 석가불어공양 축장",[950],"하","ㅁ"],["마쓰노니부인 답서",[1396],"하","ㅁ"],["마쓰노전 답서(십사비방초)",[1381],"하","ㅁ"],["마쓰노전 답서(건치 3)",[1388],"하","ㅁ"],["마쓰노전 답서(건치 4)",[1388],"하","ㅁ"],["마쓰노전 답서(홍안 원)",[1390],"하","ㅁ"],["마쓰노전미망인 답서",[1390],"하","ㅁ"],["마쓰노전부인 답서(홍안 2)",[1394],"하","ㅁ"],["마쓰노전부인 답서(홍안 3)",[1395],"하","ㅁ"],["마쓰노전 어소식(건치 2·2)",[1378],"하","ㅁ"],["마쓰노전 어소식(건치 2)",[1387],"하","ㅁ"],["망지경사",[976],"하","ㅁ"],["목회이상 개안지사",[468],"상","ㅁ"],["몽고사 어서",[1472],"하","ㅁ"],["묘미쓰상인 어소식",[1237],"하","ㅁ"],["묘법만다라 공양사",[1305],"하","ㅁ"],["묘신니부인 답서(건치 원)",[1477],"하","ㅁ"],["묘신니부인 답서(홍안 원)",[1479],"하","ㅁ"],["묘신니부인 답서(홍안 2)",[1482],"하","ㅁ"],["묘신니부인 답서(홍안 3)",[1483],"하","ㅁ"],["묘이치보 답서(홍안 3·7)",[1255],"하","ㅁ"],["묘이치보 답서(홍안 3·10)",[1260],"하","ㅁ"],["묘이치니부인 답서",[1255],"하","ㅁ"],["묘이치니부인 어소식",[1252],"하","ㅁ"],["묘호니부인 답서",[1402],"하","ㅁ"],["묘호니부인 답서",[1404],"하","ㅁ"],["묘호비구니 답서",[1406],"하","ㅁ"],["묘호비구니부인 답서",[1419],"하","ㅁ"],["무사시전 어소식",[1288],"하","ㅁ"],["문주 득의초",[178],"상","ㅁ"],["미노부상승서(종부촉서)",[1600],"하","ㅁ"],["미사와고보 답서",[1486],"하","ㅁ"],["미사와초",[1487],"하","ㅁ"],["미코시부리 어서",[1264],"하","ㅁ"],["백미일표 어서",[1596],"하","ㅂ"],["백육개초(혈맥초)",[854],"상","ㅂ"],["법문을 말씀하시는 방법지사",[1265],"하","ㅂ"],["법의서",[1296],"하","ㅂ"],["법화경 제목초",[940],"하","ㅂ"],["법화경토 문답초",[117],"상","ㅂ"],["법화증명초",[1586],"하","ㅂ"],["법화진인 승렬사",[120],"상","ㅂ"],["법화초심(성불초)",[544],"상","ㅂ"],["법화취요초",[331],"상","ㅂ"],["법화행자 봉난사",[965],"하","ㅂ"],["벤전니부인 어서",[1224],"하","ㅂ"],["벤전 어소식(문영 9)",[1223],"하","ㅂ"],["벤전 어소식(건치 2)",[1225],"하","ㅂ"],["벳토보 답서",[901],"하","ㅂ"],["보경법종사",[1474],"하","ㅂ"],["보은초",[293],"상","ㅂ"],["동 송문서",[330],"상","ㄷ"],["본인묘초",[870],"상","ㅂ"],["본존공양 어서",[1536],"하","ㅂ"],["본존문답초",[365],"상","ㅂ"],["봄의 축하 어서",[1510],"하","ㅂ"],["사다시게전 답서",[1285],"하","ㅅ"],["사도어감죄초",[891],"하","ㅅ"],["사도 어서",[956],"하","ㅅ"],["사도초(본명 — 종종어진무어서)",[909],"하","ㅅ"],["사보살 조립초",[987],"하","ㅅ"],["사신오품초",[338],"상","ㅅ"],["사은초",[935],"하","ㅅ"],["사이렌보 답서",[1340],"하","ㅅ"],["사지키부인 답서(건치 원)",[1231],"하","ㅅ"],["사지키부인 답서(건치 4)",[1232],"하","ㅅ"],["산랑상승사",[878],"상","ㅅ"],["삼대비법 품승사(삼대비법초)",[1021],"하","ㅅ"],["삼론종 어서",[691],"상","ㅅ"],["삼삼장 기우사",[1468],"하","ㅅ"],["삼세제불 총감문 교상폐립",[558],"상","ㅅ"],["상락아정 어서",[1301],"하","ㅅ"],["상행보살 결요부축 구전",[538],"상","ㅅ"],["생사일대사 혈맥초",[1336],"하","ㅅ"],["서상 어서",[1140],"하","ㅅ"],["석가어소령 어서",[1297],"하","ㅅ"],["석가여래 어서",[1303],"하","ㅅ"],["석가일대오시 계도",[633],"상","ㅅ"],["선무외삼장초",[881],"하","ㅅ"],["선무의초",[1232],"하","ㅅ"],["선시초",[256],"상","ㅅ"],["성우문답초 상,하",[474,487],"상","ㅅ"],["성인등 답서",[1455],"하","ㅅ"],["성인 어난사",[1189],"하","ㅅ"],["성인 지삼세사",[974],"하","ㅅ"],["세이초사 대중종",[893],"하","ㅅ"],["센니치니 답서",[1318],"하","ㅅ"],["센니치니부인 답서(홍안 원·7)",[1309],"하","ㅅ"],["센니치니부인 답서(홍안 원·윤10)",[1315],"하","ㅅ"],["소몽고 어서",[1284],"하","ㅅ"],["소송대승 분별초",[520],"상","ㅅ"],["소송소불 요문",[595],"상","ㅅ"],["소아입도전 답서",[1025],"하","ㅅ"],["소아입도전 답서(여시아문초)",[1057],"하","ㅅ"],["소아입도전 어서",[1024],"하","ㅅ"],["소아입도전 혀어서",[1026],"하","ㅅ"],["소아전 답서(성불조심초)",[1055],"하","ㅅ"],["소아전 답서",[1059],"하","ㅅ"],["소아 지로입도전 답서",[1065],"하","ㅅ"],["소미쓰보 어서",[896],"하","ㅅ"],["수량품 득의초",[1210],"하","ㅅ"],["수호국가론",[36],"상","ㅅ"],["스순천황 어서",[1170],"하","ㅅ"],["시모야마 어소식",[343],"상","ㅅ"],["시문불승의",[982],"하","ㅅ"],["시조킹고부인 어서",[1109],"하","ㅅ"],["시조킹고 석가불공양사",[1144],"하","ㅅ"],["시조킹고 어서",[1175],"하","ㅅ"],["시조킹고전 답서(변뇌즉보리)",[1116],"하","ㅅ"],["시조킹고전 답서(법음성서)",[1118],"하","ㅅ"],["시조킹고전 답서(차경난지서)",[1136],"하","ㅅ"],["시조킹고전 답서(건치 원)",[1139],"하","ㅅ"],["시조킹고전 답서(건치 2)",[1143],"하","ㅅ"],["시조킹고전 답서(유지홍정법사)",[1148],"하","ㅅ"],["시조킹고전 답서(팔풍초)",[1150],"하","ㅅ"],["시조킹고전 답서(불가석소령사)",[1163],"하","ㅅ"],["시조킹고전 답서(고계서)",[1165],"하","ㅅ"],["시조킹고전 답서(원절대전기파사)",[1180],"하","ㅅ"],["시조킹고전 답서(건치 3)",[1170],"하","ㅅ"],["시조킹고전 답서(소령서)",[1183],"하","ㅅ"],["시조킹고전 답서(팔가심고신수즉강 어서)",[1185],"하","ㅅ"],["시조킹고전 답서(검형서)",[1192],"하","ㅅ"],["시조킹고전 답서(홍안 3)",[1193],"하","ㅅ"],["시조킹고전 답서(팔일강 어서)",[1198],"하","ㅅ"],["시조킹고전부인 답서",[1134],"하","ㅅ"],["시조킹고전 어서",[1111],"하","ㅅ"],["시조킹고전 어소식",[1113],"하","ㅅ"],["시조킹고 혀어문(팔변초)",[1195],"하","ㅅ"],["시추쿠원 신장",[848],"상","ㅅ"],["시지시로전 어서",[1448],"하","ㅅ"],["식물삼덕 어서",[1598],"하","ㅅ"],["신국왕 어서",[1516],"하","ㅅ"],["신니부인 답서",[904],"하","ㅅ"],["십법계 명인과초",[427],"상","ㅅ"],["십법계사",[417],"상","ㅅ"],["십여시사",[410],"상","ㅅ"],["십자 어서",[1491],"하","ㅅ"],["십장초",[1273],"하","ㅅ"],["십종판명의 사",[692],"상","ㅅ"],["십주비바사론 심출 어서",[1288],"하","ㅅ"],["십팔원만초",[1362],"하","ㅅ"],["쓰키마로님 어서",[1110],"하","ㅆ"],["야부쓰보니부인 답서",[1307],"하","ㅇ"],["야부쓰보 어서",[1304],"하","ㅇ"],["야키모토 어서",[1071],"하","ㅇ"],["야키모토전 답서",[1070],"하","ㅇ"],["암실수복서",[1542],"하","ㅇ"],["야겐타입도전 답서",[1228],"하","ㅇ"],["야겐타입도전 어소식",[1229],"하","ㅇ"],["야겐타전 답서",[1226],"하","ㅇ"],["야도야 사에몬 어장",[170],"상","ㅇ"],["야도야 미쓰노리에의 어장",[170],"상","ㅇ"],["야도야입도에의 어장",[169],"상","ㅇ"],["야사부로전 답서",[1449],"하","ㅇ"],["약왕품 득의초",[1499],"하","ㅇ"],["양인여중 어서",[1101],"하","ㅇ"],["어강문서(니코기)",[804],"상","ㅇ"],["어의구전 상,하",[701,752],"상","ㅇ"],["어의병단의 어서",[971],"하","ㅇ"],["엔도 사에몬노조 어서",[1336],"하","ㅇ"],["여설수행초",[501],"상","ㅇ"],["여인성불초",[470],"상","ㅇ"],["연참매 어서",[1587],"하","ㅇ"],["연성초",[150],"상","ㅇ"],["염부제중 어서",[1589],"하","ㅇ"],["염불 무간지옥초",[97],"상","ㅇ"],["염불자추방 선지사",[86],"상","ㅇ"],["오니치죠전 답서",[1263],"하","ㅇ"],["오이쇼지입도 어서",[1377],"하","ㅇ"],["오인소파초",[1610],"하","ㅇ"],["오인토룡 어서",[1212],"하","ㅇ"],["오타 사에몬노조 답서",[1014],"하","ㅇ"],["오타입도전 답서",[1009],"하","ㅇ"],["오타전부인 답서(즉신성불초)",[1005],"하","ㅇ"],["오타전부인 답서(건치 3)",[1013],"하","ㅇ"],["오타전부인 답서(홍안 원)",[1018],"하","ㅇ"],["오타전 혀어서",[1002],"하","ㅇ"],["오토님모 어서",[1222],"하","ㅇ"],["오토님 어소식",[1218],"하","ㅇ"],["오행 어서",[693],"상","ㅇ"],["왕사성사",[1137],"하","ㅇ"],["요리모토진장",[1153],"하","ㅇ"],["용맥 어서",[1401],"하","ㅇ"],["우란분 어서(8·원)",[1427],"하","ㅇ"],["우쓰부사부인 답서",[1420],"하","ㅇ"],["우에노니부인 답서(홍안 4·1)",[1575],"하","ㅇ"],["우에노니부인 답서(홍안 4·11)",[1580],"하","ㅇ"],["우에노전 답서(문영 11·7)",[1507],"하","ㅇ"],["우에노전 답서(문영 11·11)",[1508],"하","ㅇ"],["우에노전 답서(건치 원·5)",[1511],"하","ㅇ"],["우에노전 답서(건치 원·7)",[1512],"하","ㅇ"],["우에노전 답서(건치 3)",[1537],"하","ㅇ"],["우에노전 답서(건치 4)",[1544],"하","ㅇ"],["우에노전 답서(홍안 원·4)",[1545],"하","ㅇ"],["우에노전 답서(홍안 원·9)",[1551],"하","ㅇ"],["우에노전 답서(홍안 원·10)",[1552],"하","ㅇ"],["우에노전 답서(홍안 2·1)",[1554],"하","ㅇ"],["우에노전 답서(홍안 2·4)",[1555],"하","ㅇ"],["우에노전 답서(홍안 2·8)",[1559],"하","ㅇ"],["우에노전 답서(홍안 2·11)",[1560],"하","ㅇ"],["우에노전 답서(홍안 2·12)",[1561],"하","ㅇ"],["우에노전 답서(홍안 3·1)",[1562],"하","ㅇ"],["우에노전 답서(홍안 3·3)",[1563],"하","ㅇ"],["우에노전 답서(홍안 3·7)",[1564],"하","ㅇ"],["우에노전 답서(자보서)",[1566],"하","ㅇ"],["우에노전 답서(홍안 3·12)",[1574],"하","ㅇ"],["우에노전 답서(홍안 4·3)",[1577],"하","ㅇ"],["우에노전 답서(홍안 4·9)",[1579],"하","ㅇ"],["우에노전모친 답서",[1515],"하","ㅇ"],["우에노전모친 답서(증음서)",[1568],"하","ㅇ"],["우에노전모친 답서(신병서)",[1583],"하","ㅇ"],["우에노전미망인 답서",[1504],"하","ㅇ"],["우에노전 어서(건치 원·8)",[1513],"하","ㅇ"],["우에노전 어서(홍안 3)",[1567],"하","ㅇ"],["우에노전 어서(조서)",[1567],"하","ㅇ"],["우에노전 어소식",[1526],"하","ㅇ"],["우에몬노 다이후전 답서",[1102],"하","ㅇ"],["우일타 어서",[1588],"하","ㅇ"],["월수 어서",[28],"상","ㅇ"],["음덕양보 어서",[1178],"하","ㅇ"],["의식 어서",[1302],"하","ㅇ"],["이승작불사",[589],"상","ㅇ"],["이와모토 닛추성인 답서",[1454],"하","ㅇ"],["이전 이승보살 부작불사",[424],"상","ㅇ"],["이체동심사",[1463],"하","ㅇ"],["이치노사와입도 어서",[1326],"하","ㅇ"],["이케가미상승서(별부촉서)",[1600],"하","ㅇ"],["일념삼천 법문",[412],"상","ㅇ"],["일념삼천 이사",[406],"상","ㅇ"],["일대사 어서",[1599],"하","ㅇ"],["일대성교 대의(일대대의)",[390],"상","ㅇ"],["일대오시 계도",[623],"상","ㅇ"],["일대오시 계도",[658],"상","ㅇ"],["일대오시도(문응 원)",[612],"상","ㅇ"],["일대오시도",[618],"상","ㅇ"],["일생성불초",[383],"상","ㅇ"],["일월지사",[599],"상","ㅇ"],["일정증복 어서",[1598],"하","ㅇ"],["입우 어서",[1285],"하","ㅇ"],["입정관초",[527],"상","ㅇ"],["동 송장",[534],"상","ㄷ"],["입정안국론",[17],"상","ㅇ"],["동 별장",[35],"상","ㄷ"],["동 어감유래",[33],"상","ㄷ"],["동 어서",[33],"상","ㄷ"],["자쿠니치보 어서",[902],"하","ㅈ"],["재난대치초",[78],"상","ㅈ"],["재작일 어서",[183],"상","ㅈ"],["전종경수 법문",[1000],"하","ㅈ"],["정장정안 어소식",[1396],"하","ㅈ"],["정지 어서",[1375],"하","ㅈ"],["정도구품지사",[695],"상","ㅈ"],["제경과 법화경과 난이의 사",[991],"하","ㅈ"],["제니치니 어서",[1335],"하","ㅈ"],["제목공덕 어서",[1300],"하","ㅈ"],["제목 미타명호 승렬사",[111],"상","ㅈ"],["제법실상초",[1358],"하","ㅈ"],["제병 어서",[1298],"하","ㅈ"],["제인 답서",[1284],"하","ㅈ"],["제차단나종에의 어장",[177],"상","ㅈ"],["제종 문답초",[375],"상","ㅈ"],["조닌초",[980],"하","ㅈ"],["조라쿠사에의 어장",[176],"상","ㅈ"],["조렌보 어서",[1431],"하","ㅈ"],["조묘성인 답서",[1012],"하","ㅈ"],["조승문답",[161],"상","ㅈ"],["조코묘사에의 어장",[175],"상","ㅈ"],["종종물 어소식",[1547],"하","ㅈ"],["주군이입차법문 면여동죄사",[1132],"하","ㅈ"],["주사친 어서",[385],"상","ㅈ"],["주후쿠사에의 어장",[175],"상","ㅈ"],["증생신심 어서",[1590],"하","ㅈ"],["지묘법화 문답초",[461],"상","ㅈ"],["지묘보 답서",[1286],"하","ㅈ"],["지부보 답서",[1425],"하","ㅈ"],["지카쿠대사사",[1019],"하","ㅈ"],["진언 견문",[142],"상","ㅈ"],["진언제종 위목",[139],"상","ㅈ"],["진언천태 승렬사",[134],"상","ㅈ"],["진언칠종 승렬사",[128],"상","ㅈ"],["짓소사 어서",[1452],"하","ㅈ"],["창법화제목초",[1],"상","ㅊ"],["초목성불 구결",[1338],"하","ㅊ"],["초수 어서",[1599],"하","ㅊ"],["춘초 어소식",[1585],"하","ㅊ"],["출가공덕 어서",[1251],"하","ㅊ"],["치명 대소권실 위목",[995],"하","ㅊ"],["토롱 어서",[1213],"하","ㅌ"],["파료간등 어서",[1289],"하","ㅍ"],["파신타악 어서",[1303],"하","ㅍ"],["팔변궁 조영사",[1105],"하","ㅍ"],["팔종위목초",[154],"상","ㅍ"],["하키리 사부로전 답서",[1369],"하","ㅎ"],["하키리전 어보",[1376],"하","ㅎ"],["헤이노 사에몬노조 요리쓰나에의 어장",[171],"상","ㅎ"],["현방법초",[443],"상","ㅎ"],["현불미래기",[505],"상","ㅎ"],["현세무간 어서",[1302],"하","ㅎ"],["현입정의초",[536],"상","ㅎ"],["형제초",[1079],"하","ㅎ"],["혜일천조 어서",[1297],"하","ㅎ"],["호렌초",[1040],"하","ㅎ"],["호시나 고로타로전 답서",[1206],"하","ㅎ"],["호조 도키무네에의 어장",[169],"상","ㅎ"],["호조 야겐타에의 어장",[172],"상","ㅎ"],["호키전등 답서",[1456],"하","ㅎ"],["화과성취 어서",[900],"하","ㅎ"],["화환왕대기",[602],"상","ㅎ"],["효에사칸전 답서",[1108],"하","ㅎ"],["효에사칸전 답서(건치 원·8)",[1089],"하","ㅎ"],["효에사칸전 답서(건치 원·11)",[1090],"하","ㅎ"],["효에사칸전 답서(홍안 원·6)",[1097],"하","ㅎ"],["효에사칸전 답서(홍안 원·11)",[1098],"하","ㅎ"],["효에사칸전 답서(홍안 4)",[1104],"하","ㅎ"],["효에사칸전부인 답서(건치 3)",[1097],"하","ㅎ"],["효에사칸전부인 답서",[1108],"하","ㅎ"],["효에사칸전부인 어서",[1094],"하","ㅎ"],["효에사칸전 어서",[1095],"하","ㅎ"],["효자 어서",[1100],"하","ㅎ"],["후나모리 야사부로 혀어서",[1445],"하","ㅎ"],["휴지 일적문도 존지지사",[1601],"하","ㅎ"]];
+/* 각 항목: [제목, [쪽수...], 권(상/하), 초성] */
+const GROUP_OF_INITIAL = {'ㄱ':'가','ㄲ':'가','ㄴ':'나','ㄷ':'다','ㄸ':'다','ㄹ':'라','ㅁ':'마','ㅂ':'바','ㅃ':'바','ㅅ':'사','ㅆ':'사','ㅇ':'아','ㅈ':'자','ㅉ':'자','ㅊ':'차','ㅋ':'카','ㅌ':'타','ㅍ':'파','ㅎ':'하'};
+const GROUP_ORDER = ['가','나','다','라','마','바','사','아','자','차','타','파','하'];
+const INDEX_ITEMS = GOSHO_INDEX.map((it, n)=>{
+  const pages = it[1];
+  const vol = it[2];
+  const init = it[3];
+  const group = GROUP_OF_INITIAL[init] || '';
+  return {
+    n, title: it[0], pages, vol, group,
+    hasSang: pages.some(p=>p<=880),
+    hasHa: pages.some(p=>p>880),
+    norm: it[0].replace(/\s+/g,'').toLowerCase(),
+    maxPage: Math.max.apply(null, pages)
+  };
+});
+const idxState = {q:'', group:'all', vol:'all'};
+
+function volLabel(vol){
+  if(vol==='상') return '<span class="vol-badge sang">상권</span>';
+  if(vol==='하') return '<span class="vol-badge ha">하권</span>';
+  return '<span class="vol-badge sang">상·하</span>';
+}
+
+function renderIndex(){
+  const q = idxState.q.replace(/\s+/g,'').toLowerCase();
+  const listEl = document.getElementById('idxList');
+  const filtered = INDEX_ITEMS.filter(it=>{
+    if(idxState.group!=='all' && it.group!==idxState.group) return false;
+    if(idxState.vol==='sang' && !it.hasSang) return false;
+    if(idxState.vol==='ha' && !it.hasHa) return false;
+    if(q && it.norm.indexOf(q)===-1) return false;
+    return true;
+  });
+
+  document.getElementById('indexCount').textContent =
+    '전체 '+fmt(INDEX_ITEMS.length)+'개 어서 중 '+fmt(filtered.length)+'개';
+
+  const frag = document.createDocumentFragment();
+  if(filtered.length===0){
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '찾는 어서가 없어요. 제목 일부나 초성을 다시 확인해 주세요.';
+    frag.appendChild(empty);
+  }
+  filtered.forEach(it=>{
+    const card = document.createElement('div');
+    card.className = 'idx-item';
+    const pageStr = it.pages.map(p=>fmt(p)).join(', ');
+    card.innerHTML =
+      '<div class="idx-top">'+
+        '<div class="idx-title">'+it.title+'</div>'+volLabel(it.vol)+
+      '</div>'+
+      '<div class="idx-foot">'+
+        '<div class="idx-pages">'+pageStr+'<small>쪽</small></div>'+
+        '<button type="button" class="sync-btn" data-p="'+it.maxPage+'">여기에 읽기 진도 맞추기</button>'+
+      '</div>';
+    frag.appendChild(card);
+  });
+  listEl.innerHTML = '';
+  listEl.appendChild(frag);
+
+  listEl.querySelectorAll('.sync-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const raw = Number(btn.getAttribute('data-p'));
+      const plan = curPlan();
+      const v = applyManualPage(Math.min(plan.info.total, raw));
+      if(raw > plan.info.total){
+        toast('마지막 읽은 쪽수를 '+fmt(v)+'쪽으로 맞췄어요 ('+plan.info.label+' 끝까지)');
+      }else{
+        toast('마지막 읽은 쪽수를 '+fmt(v)+'쪽으로 맞췄어요 ✓');
+      }
+    });
+  });
+}
+
+function buildChips(){
+  const chipsEl = document.getElementById('chips');
+  const groups = ['all'].concat(GROUP_ORDER);
+  chipsEl.innerHTML = groups.map(g=>
+    '<button type="button" class="chip'+(g==='all'?' active':'')+'" data-group="'+g+'">'+(g==='all'?'전체':g)+'</button>'
+  ).join('');
+  chipsEl.querySelectorAll('.chip').forEach(ch=>{
+    ch.addEventListener('click', ()=>{
+      idxState.group = ch.getAttribute('data-group');
+      chipsEl.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c===ch));
+      renderIndex();
+    });
+  });
+  document.querySelectorAll('.vol-chip').forEach(ch=>{
+    ch.addEventListener('click', ()=>{
+      idxState.vol = ch.getAttribute('data-vol');
+      document.querySelectorAll('.vol-chip').forEach(c=>c.classList.toggle('active', c===ch));
+      renderIndex();
+    });
+  });
+}
+
+/* ════════════ 초기화 & 이벤트 ════════════ */
+function activateTab(name){
+  document.querySelectorAll('.app-tab').forEach(b=>b.classList.toggle('active', b.getAttribute('data-tab')===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id==='tab-'+name));
+  try{ localStorage.setItem(TAB_KEY, name); }catch(e){}
+}
+
+document.querySelectorAll('.app-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>activateTab(btn.getAttribute('data-tab')));
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const m = btn.getAttribute('data-mode');
+    if(state.mode===m) return;
+    state.mode = m;
+    saveState();
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active', b.getAttribute('data-mode')===m));
+    renderSummary();
+    renderDays();
+    toast(MODES[m].label+' · '+MODES[m].short+' 목표로 바꿨어요');
+  });
+});
+
+document.getElementById('applyLastBtn').addEventListener('click', ()=>{
+  const inp = document.getElementById('lastPageInput');
+  const v = applyManualPage(inp.value);
+  toast('마지막 읽은 쪽수 '+fmt(v)+'쪽 저장했어요');
+});
+document.getElementById('lastPageInput').addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); document.getElementById('applyLastBtn').click(); }
+});
+
+document.getElementById('viewBtn').addEventListener('click', ()=>{
+  state.viewAll = !state.viewAll;
+  renderDays();
+});
+
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  const tk = todayKey();
+  let target;
+  if(tk < '2027-01-01') target = '2027-01-01';
+  else if(tk > '2027-12-31') target = '2027-12-31';
+  else target = tk;
+  let el = document.getElementById('day-'+target);
+  if(!el){
+    state.viewAll = true;
+    renderDays();
+    el = document.getElementById('day-'+target);
+  }
+  if(el){
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    el.classList.add('flash');
+    setTimeout(()=>el.classList.remove('flash'), 1100);
+  }
+});
+
+document.getElementById('q').addEventListener('input', (e)=>{
+  idxState.q = e.target.value || '';
+  renderIndex();
+});
+
+/* 초기 실행 */
+(function init(){
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active', b.getAttribute('data-mode')===state.mode));
+  renderSummary();
+  renderDays();
+  buildChips();
+  renderIndex();
+
+  let initial = 'plan';
+  if(location.hash==='#index') initial = 'index';
+  else{ try{ const s = localStorage.getItem(TAB_KEY); if(s==='plan'||s==='index') initial = s; }catch(e){} }
+  activateTab(initial);
+})();
+</script>
+</body>
+</html>
