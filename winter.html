@@ -550,7 +550,7 @@ function buildHint(dow, classes) {
     const cn = classes.find(c => c.id === 'cls_chinese');
     const c1 = cn ? (`10:40 ${cn.note ? '중국어 보충 수업' : '중국어&한자'}`) : '';
     const c3 = has('cls_kumon') ? '14:00 구몬 쌤' : '';
-    return '금: ' + join([c1, '13:10 공부', c3]) + '!';
+    return '금: ' + join([c1, c3 ? '13:10 공부' : '13:30 공부', c3]) + '!';
   }
   return '';
 }
