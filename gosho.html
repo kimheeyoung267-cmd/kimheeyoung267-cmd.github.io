@@ -499,9 +499,17 @@ function renderDays(){
   });
 
   document.getElementById('viewBtn').textContent = state.viewAll ? '최근 7일만 보기' : '전체 보기';
-  document.getElementById('windowNote').textContent = state.viewAll
-    ? '2027년 1월 1일 ~ 12월 31일 전체 날짜를 보여줘요. 휴무일은 빨간 태그로 표시돼요.'
-    : '오늘 기준 앞 2일 ~ 뒤 4일(7일)을 보여줘요. 휴무일은 빨간 태그로 표시돼요.';
+  let wnote;
+  if(state.viewAll){
+    wnote = '2027년 1월 1일 ~ 12월 31일 전체 날짜를 보여줘요. 휴무일은 빨간 태그로 표시돼요.';
+  }else if(tk < '2027-01-01'){
+    wnote = '2027년 1월 1일부터 7일간을 보여줘요. 2027년이 시작되면 오늘 기준 앞 2일 ~ 뒤 4일을 보여줘요. 휴무일은 빨간 태그로 표시돼요.';
+  }else if(tk > '2027-12-31'){
+    wnote = '2027년 마지막 7일(12월 25일 ~ 31일)을 보여줘요. 휴무일은 빨간 태그로 표시돼요.';
+  }else{
+    wnote = '오늘 기준 앞 2일 ~ 뒤 4일(7일)을 보여줘요. 휴무일은 빨간 태그로 표시돼요.';
+  }
+  document.getElementById('windowNote').textContent = wnote;
 }
 
 function applyManualPage(v){
