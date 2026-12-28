@@ -453,14 +453,14 @@ function renderDays(){
     else if(c.checks[day.key]) cls += ' done';
     card.className = cls;
 
-    const dowCls = day.isWeekend ? (day.dow===0?'sun':'sat') : (day.hol?'hol':'');
+    const dowCls = day.hol ? 'hol' : (day.isWeekend ? (day.dow===0?'sun':'sat') : '');
     const todayBadge = day.key===tk ? '<span class="today-badge">오늘</span>' : '';
     let right = '', range = '';
 
     if(day.off){
       const label = day.hol || (day.dow===0?'일요일':'토요일');
-      range = '<div class="dayrange">휴무</div>';
-      right = '<div class="offbadge"><span class="offtag">휴무</span><span class="offname">'+label+'</span></div>';
+      range = '<div class="dayrange">'+label+'</div>';
+      right = '<span class="offtag">휴무</span>';
     }else if(p && p.spare){
       range = '<div class="dayrange">완독 후 여유일</div>';
       right = '<span class="sparebadge">여유</span>';
