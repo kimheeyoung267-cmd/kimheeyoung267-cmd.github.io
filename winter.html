@@ -6,7 +6,7 @@
 <title>쌍둥이 겨울방학 공부표</title>
 <link rel="icon" type="image/png" href="winter-icon.png">
 <link rel="apple-touch-icon" href="winter-icon.png">
-<link rel="manifest" href="winter-manifest.json?v=8">
+<link rel="manifest" href="winter-manifest.json?v=9">
 <style>
   :root{
     --bg:#f2f8ff;
@@ -411,7 +411,7 @@
   </div>
 
   <div class="grid" id="grid"></div>
-  <p class="ver">겨울방학 체크표 v8 · 2027.01.01 ~ 02.28</p>
+  <p class="ver">겨울방학 체크표 v9 · 2027.01.01 ~ 02.28</p>
 </div>
 
 <script>
@@ -421,7 +421,7 @@ const VAC_START = '2027-01-01';
 const VAC_END = '2027-02-28';
 const STORE_KEY = 'twin_winter_2027_v1';
 const DEFAULT_NAMES = ['유지용', '유서원'];
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v9';
 
 let state = (() => {
   try {
@@ -494,7 +494,7 @@ const CLASSES = [
     place:'연푸른초 시청각실 (2층)', color:'chinese', dows:[5], from:'2027-01-11', to:'2027-02-05',
     makeup:{ '2027-02-12':'보충일' } },
   { id:'cls_kumon', icon:'📝', title:'구몬 선생님 방문 수업', time:'14:00~',
-    place:'집 (선생님 방문)', color:'kumon', dows:[5], from:'2027-01-01', to:'2027-02-28' }
+    place:'집 (선생님 방문)', color:'kumon', dows:[5], from:'2027-01-08', to:'2027-02-28' }
 ];
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
@@ -760,14 +760,14 @@ const WEEK_PLAN = [
   ]},
   { dow: 5, name: '금', study: '✏️ 공부 13:10~14:00 · 구몬 쌤 후 한자 14:40', classes: [
     { color:'chinese', icon:'🀄', time:'10:40~12:00', title:'방과후 중국어&한자 (B반)', place:'연푸른초 시청각실 (2층)', period:'📆 1/11~2/5 · 보충일 2/12(금)' },
-    { color:'kumon', icon:'📝', time:'14:00~', title:'구몬 선생님 방문 수업', place:'집 (선생님 방문)', period:'📆 매주 금요일 · 1/1~2/28' }
+    { color:'kumon', icon:'📝', time:'14:00~', title:'구몬 선생님 방문 수업', place:'집 (선생님 방문)', period:'📆 매주 금요일 · 1/8~2/26 (1/1 신정 휴강)' }
   ]}
 ];
 
 const WEEK_NOTES = [
   '※ 방과후 운영 기간: 2027. 1.11(월)~2.5(금) · 보충일 2.10(수) 요리 / 2.12(금) 중국어&한자',
   '※ 음악실 공사로 방과후 요리·중국어&한자는 시청각실(2층)에서 해요.',
-  '※ 구몬 선생님 방문: 목요일 16:00 → 금요일 14:00으로 변경!',
+  '※ 구몬 선생님 방문: 목요일 16:00 → 금요일 14:00으로 변경! (1/1 신정 휴강)',
   '※ 농구 교실 1/1~1/31 (화·목) · 3D펜 1/6~1/27 (수 4회) · 도서관 1/11~2/1 (월 4회)'
 ];
 
