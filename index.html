@@ -78,6 +78,12 @@ details summary{font-weight:800;cursor:pointer;list-style:none}details summary::
 .hr-status{font-size:12px;font-weight:800;color:#7b58a6}
 .hr-box{width:100%;min-height:66px;resize:vertical;border:1.5px solid #dfd3f2;border-radius:12px;background:#fcfaff;padding:9px 11px;font-family:inherit;font-size:15px;line-height:1.55;color:var(--ink);outline:none}
 .hr-box:focus{border-color:#9e7ec9}
+/* 📝 오늘의 활동내용 (인간혁명 바로 아래 · 작은 입력칸 · activity_<날짜> 자동 저장) */
+.act-wrap{grid-column:1/-1;margin-top:2px;padding-top:8px;border-top:1px dashed #ece2f7;display:grid;gap:5px}
+.act-label{font-size:14.5px;font-weight:900;color:var(--pink-dark);white-space:nowrap}
+.act-input{width:100%;height:38px;border:1.5px solid #dfd3f2;border-radius:11px;background:#fcfaff;padding:6px 11px;font-family:inherit;font-size:15px;line-height:1.4;color:var(--ink);outline:none}
+.act-input::placeholder{color:#a596b8;font-size:13px}
+.act-input:focus{border-color:#9e7ec9;background:#fff}
 /* ⏰ 시간 계획 (리스트형) */
 .plan-wrap{grid-column:1/-1;margin-top:2px;padding-top:9px;border-top:1px dashed #ece2f7;display:grid;gap:7px}
 .plan-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
@@ -754,8 +760,25 @@ function render(){
     });
     hrWrap.append(hrHead,hrBox);
 
+    // 📝 오늘의 활동내용 (v2: 💜 나의 인간혁명 바로 아래 작은 입력칸 · activity_<YYYY-MM-DD> 자동 저장)
+    const actWrap=document.createElement('div');actWrap.className='act-wrap';
+    const actLabel=document.createElement('label');actLabel.className='act-label';actLabel.textContent='📝 오늘의 활동내용';
+    const actInput=document.createElement('input');actInput.type='text';actInput.className='act-input';actInput.maxLength=80;
+    actInput.id='act-'+id;actLabel.htmlFor=actInput.id;
+    actInput.placeholder='예: 방문, 전화, 모임 등';
+    actInput.setAttribute('aria-label',`${fmt(d)} 오늘의 활동내용`);
+    const actKey='activity_'+id;
+    try{actInput.value=localStorage.getItem(actKey)||'';}catch(e){actInput.value='';}
+    actInput.addEventListener('input',()=>{
+      try{
+        if(actInput.value)localStorage.setItem(actKey,actInput.value);
+        else localStorage.removeItem(actKey);
+      }catch(e){}
+    });
+    actWrap.append(actLabel,actInput);
+
     const meta=document.createElement('div');meta.className='daymeta';meta.id='meta-'+id;
-    checks.append(heartActions);card.append(left,checks,meta,hrWrap,planWrap);
+    checks.append(heartActions);card.append(left,checks,meta,hrWrap,actWrap,planWrap);
     daysEl.append(card);
   });
   update();
